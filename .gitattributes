@@ -1,0 +1,5 @@
+# Keep line endings the same on every machine, whatever core.autocrlf is set to.
+* text=auto eol=lf
+
+# Batch files need Windows line endings to run reliably.
+*.cmd text eol=crlf

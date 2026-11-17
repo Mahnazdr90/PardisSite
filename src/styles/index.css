@@ -1,0 +1,232 @@
+@import "tailwindcss";
+@source "../";
+
+/* ──────────────────────────────────────────────────────────────────────────
+   ThemeTokens
+   The palette, type and geometry from the brief, exposed to Tailwind as
+   utilities (bg-ivory, text-ink, rounded-card, ease-lux …) and to plain CSS
+   as custom properties (var(--color-burgundy) …).
+   ────────────────────────────────────────────────────────────────────────── */
+@theme {
+  --color-*: initial;
+
+  /* Canvas and surfaces */
+  --color-ivory: #faf6f0;
+  --color-stone: #f2ede6;
+  --color-sand: #e6dfd5;
+
+  /* Accents */
+  --color-burgundy: #591920;
+  --color-camel: #c7ac92;
+  --color-rust: #b44924;
+
+  /* Ink */
+  --color-ink: #1a1110;
+  --color-taupe: #6e6259;
+
+  /* Product-card tints */
+  --color-blush: #f5dfdc;
+  --color-sage: #d8e7dc;
+  --color-cream: #f6ead1;
+
+  /* Hairlines */
+  --color-line: rgb(26 17 16 / 0.08);
+  --color-line-strong: rgb(26 17 16 / 0.18);
+  --color-line-light: rgb(250 246 240 / 0.16);
+
+  --color-white: #ffffff;
+  --color-black: #000000;
+
+  --font-display: "Noto Serif Display Variable", "Noto Serif Display", "Didot", "Bodoni 72", Georgia, serif;
+  --font-sans: "Instrument Sans Variable", "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+
+  --radius-chip: 20px;
+  --radius-card: 24px;
+  --radius-panel: 28px;
+
+  --shadow-ambient: 0 1px 1px rgb(26 17 16 / 0.03), 0 18px 40px -20px rgb(26 17 16 / 0.2);
+  --shadow-float: 0 2px 4px rgb(26 17 16 / 0.04), 0 36px 70px -28px rgb(26 17 16 / 0.34);
+
+  --ease-lux: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-levitate: levitate 7s ease-in-out infinite;
+  --animate-ground: ground 7s ease-in-out infinite;
+  --animate-shimmer: shimmer 2.4s ease-in-out infinite;
+  --animate-spin-slow: spin 0.9s linear infinite;
+
+  @keyframes levitate {
+    0%,
+    100% {
+      transform: translate3d(0, 0, 0);
+    }
+    50% {
+      transform: translate3d(0, -14px, 0);
+    }
+  }
+  @keyframes ground {
+    0%,
+    100% {
+      transform: scale(1);
+      opacity: 1;
+    }
+    50% {
+      transform: scale(0.86);
+      opacity: 0.62;
+    }
+  }
+  @keyframes shimmer {
+    0%,
+    100% {
+      opacity: 0.35;
+    }
+    50% {
+      opacity: 0.7;
+    }
+  }
+}
+
+@layer base {
+  html {
+    background: var(--color-ivory);
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    -webkit-tap-highlight-color: transparent;
+    scroll-padding-top: 5.5rem;
+    /* Overlays lock scrolling; keeping the gutter stops the page shifting sideways when they do. */
+    scrollbar-gutter: stable;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.6;
+    overflow-x: clip;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: default;
+  }
+
+  ::selection {
+    background: var(--color-burgundy);
+    color: var(--color-ivory);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-burgundy);
+    outline-offset: 3px;
+  }
+
+  .on-dark :focus-visible,
+  .on-dark:focus-visible {
+    outline-color: var(--color-camel);
+  }
+}
+
+/* Type roles. The display face is cut for large sizes, so its weight steps up
+   as the size comes down: hairlines stay visible on a 1x screen. */
+@utility type-hero {
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-stretch: 90%;
+  /* Sized so the longest headline line, indent included, always fits its column on one line. */
+  font-size: clamp(2.5rem, 14vw - 0.4rem, 6rem);
+  line-height: 0.96;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  @media (width >= 64rem) {
+    font-size: clamp(4rem, 8vw - 0.6rem, 6.75rem);
+  }
+}
+
+@utility type-section {
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-stretch: 92%;
+  font-size: clamp(2.5rem, 1.4rem + 3.6vw, 4.75rem);
+  line-height: 1;
+  letter-spacing: -0.025em;
+}
+
+@utility type-title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-stretch: 94%;
+  font-size: clamp(2.25rem, 1.5rem + 2.4vw, 3.75rem);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+}
+
+@utility type-price {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+@utility type-label {
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  letter-spacing: 0.01em;
+  color: var(--color-taupe);
+}
+
+@utility hairline {
+  border: 1px solid var(--color-line);
+}
+
+/* A text link whose underline draws in from the left. */
+@utility link-underline {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 -0.2em 0;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.5s var(--ease-lux);
+  }
+  &:hover::after,
+  &:focus-visible::after {
+    transform: scaleX(1);
+  }
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
