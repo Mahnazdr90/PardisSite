@@ -1,31 +1,29 @@
 import { AnimatePresence, motion, useIsPresent, type Variants } from 'motion/react';
 import { useMemo, useRef, useState, type UIEvent } from 'react';
-import { AddToBagButton } from '@/components/product/AddToBagButton';
+import { Brand } from '@/components/layout/Brand';
+import { InquiryLink } from '@/components/product/InquiryLink';
 import { OptionSelector } from '@/components/product/OptionSelector';
 import { ProductStage } from '@/components/product/ProductStage';
 import { SpecAccordion } from '@/components/product/SpecAccordion';
 import { FavoriteButton } from '@/components/ui/FavoriteButton';
 import { Hallmark } from '@/components/ui/Hallmark';
-import { ArrowLeftIcon, BagIcon } from '@/components/ui/icons';
+import { ArrowLeftIcon } from '@/components/ui/icons';
 import { RollingNumber } from '@/components/ui/RollingNumber';
 import { CATEGORIES } from '@/data/products';
-import { formatPrice, metalOf, priceOf, specsOf } from '@/data/shop';
+import { CURRENCY, metalOf, priceOf, specsOf } from '@/data/shop';
 import type { Product, Selection } from '@/data/types';
 import { cn } from '@/lib/cn';
 import { useEscape, useMediaQuery, useOverlayFocus } from '@/lib/hooks';
 import type { Origin } from '@/state/PieceNav';
-import { useShop } from '@/state/ShopProvider';
 import { METALS } from '@/studio/metals';
 import type { Pose } from '@/studio/types';
-import { EASE, STAGGER, TIMING } from '@/theme/motion';
+import { EASE, MASKED_LINE, STAGGER, TIMING } from '@/theme/motion';
 
 interface ProductDetailProps {
   product: Product;
   origin: Origin;
   startPose: Pose | null;
   onClose(): void;
-  /** True while the bag is open on top of this view. */
-  covered: boolean;
 }
 
 const backdrop: Variants = {
@@ -56,18 +54,12 @@ const rise: Variants = {
   show: { opacity: 1, y: 0, transition: TIMING.enter },
 };
 
-const titleLine: Variants = {
-  hidden: { y: '112%' },
-  show: { y: '0%', transition: TIMING.reveal },
-};
-
 /**
  * ProductDetailPage: a full-screen view that opens over the storefront. The
  * piece's picture and tile travel here from the card that was pressed, the
  * rest of the page cross-fades, and Back (or Escape) sends everything home.
  */
-export function ProductDetail({ product, origin, startPose, onClose, covered }: ProductDetailProps) {
-  const { add, openBag, count } = useShop();
+export function ProductDetail({ product, origin, startPose, onClose }: ProductDetailProps) {
   const [selection, setSelection] = useState<Selection>(product.defaults);
   const desktop = useMediaQuery('(min-width: 1024px)');
   const present = useIsPresent();
@@ -84,7 +76,7 @@ export function ProductDetail({ product, origin, startPose, onClose, covered }: 
   };
 
   useOverlayFocus(panel, true);
-  useEscape(onClose, present && !covered);
+  useEscape(onClose, present);
 
   const price = priceOf(product, selection);
   const metal = METALS[metalOf(selection)];
@@ -92,11 +84,6 @@ export function ProductDetail({ product, origin, startPose, onClose, covered }: 
   const category = CATEGORIES.find((candidate) => candidate.id === product.category);
 
   const choose = (groupId: string, valueId: string) => setSelection((current) => ({ ...current, [groupId]: valueId }));
-
-  const addToBag = () => {
-    add(product, selection);
-    window.setTimeout(openBag, 420);
-  };
 
   return (
     // No `layoutScroll` here on purpose. Motion treats a fixed scroll container as its own coordinate
@@ -107,7 +94,6 @@ export function ProductDetail({ product, origin, startPose, onClose, covered }: 
       aria-modal="true"
       aria-labelledby="piece-title"
       tabIndex={-1}
-      inert={covered}
       data-lenis-prevent
       onScroll={onScroll}
       className={cn(
@@ -132,25 +118,13 @@ export function ProductDetail({ product, origin, startPose, onClose, covered }: 
           <button
             type="button"
             onClick={onClose}
-            className="pointer-events-auto flex h-11 items-center gap-2 rounded-full bg-ivory/80 pr-5 pl-3.5 text-[0.9375rem] font-medium backdrop-blur-md transition-colors duration-300 hairline hover:bg-ivory"
+            className="pointer-events-auto flex h-11 items-center gap-2 rounded-full bg-ivory/80 ps-3.5 pe-5 text-[0.9375rem] font-medium backdrop-blur-md transition-colors duration-300 hairline hover:bg-ivory"
           >
-            <ArrowLeftIcon />
-            Back
+            {/* Back points the way the page came from: left in English, right in Persian. */}
+            <ArrowLeftIcon className="rtl:-scale-x-100" />
+            بازگشت
           </button>
-          <span className="hidden font-display text-[1.375rem] font-medium tracking-[-0.01em] lg:block">
-            Maison Aurèle
-          </span>
-          <button
-            type="button"
-            onClick={openBag}
-            aria-label={`Open your bag (${count})`}
-            className="pointer-events-auto flex h-11 items-center gap-1.5 rounded-full bg-ivory/80 px-4 text-[0.9375rem] font-medium backdrop-blur-md transition-colors duration-300 hairline hover:bg-ivory"
-          >
-            <BagIcon />
-            <span aria-hidden className="tabular-nums">
-              {count}
-            </span>
-          </button>
+          <Brand className="absolute left-1/2 hidden -translate-x-1/2 lg:flex" />
         </div>
       </motion.header>
 
@@ -175,24 +149,29 @@ export function ProductDetail({ product, origin, startPose, onClose, covered }: 
             {category?.label}
           </motion.p>
 
-          <h1 id="piece-title" className="type-title relative mt-2">
-            <span className="-mb-[0.14em] block overflow-hidden pb-[0.14em]">
-              <motion.span className="block" variants={titleLine}>
+          <h1 id="piece-title" className="type-title relative mt-1 flex flex-col">
+            <span className="line-mask">
+              <motion.span className="block" variants={MASKED_LINE}>
                 {product.name}
               </motion.span>
             </span>
           </h1>
 
-          <motion.div variants={rise} className="mt-5 flex items-baseline gap-3">
-            <RollingNumber value={price} format={formatPrice} live className="type-price text-[2rem] leading-none" />
-            <span className="type-label">Taxes included</span>
+          <motion.div variants={rise} className="mt-4 flex items-baseline gap-3">
+            <RollingNumber
+              value={price}
+              unit={CURRENCY}
+              live
+              className="type-price text-[2rem] leading-none"
+            />
+            <span className="type-label">با احتساب مالیات</span>
           </motion.div>
 
           <motion.div variants={rise} className="mt-6 flex items-center gap-3">
             <AnimatePresence mode="wait" initial={false}>
               <motion.span
                 key={metal.fineness}
-                className="flex text-burgundy"
+                className="flex text-crimson"
                 initial={{ opacity: 0, scale: 0.9 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.9 }}
@@ -201,7 +180,7 @@ export function ProductDetail({ product, origin, startPose, onClose, covered }: 
                 <Hallmark fineness={metal.fineness} />
               </motion.span>
             </AnimatePresence>
-            <span className="type-label">Hand-finished in Lyon and hallmarked</span>
+            <span className="type-label">پرداخت دستی در لیون، با انگ عیار</span>
           </motion.div>
 
           <motion.p variants={rise} className="mt-7 max-w-[31rem] text-[1.0625rem] leading-relaxed">
@@ -222,12 +201,12 @@ export function ProductDetail({ product, origin, startPose, onClose, covered }: 
           </div>
 
           <motion.div variants={rise} className="mt-10 hidden items-center gap-3 lg:flex">
-            <AddToBagButton price={price} onAdd={addToBag} className="flex-1" />
+            <InquiryLink product={product} selection={selection} className="flex-1" />
             <FavoriteButton product={product} className="size-14 hairline" />
           </motion.div>
 
           <motion.p variants={rise} className="type-label mt-6 lg:mt-4">
-            Made to order, ready in {product.leadTime}. Insured delivery is on us.
+            پس از سفارش ساخته می‌شود و ظرف {product.leadTime} آماده است. ارسال بیمه‌شده رایگان است.
           </motion.p>
 
           <motion.div variants={rise} className="mt-9">
@@ -241,7 +220,7 @@ export function ProductDetail({ product, origin, startPose, onClose, covered }: 
         className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-ivory/85 px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-xl lg:hidden"
       >
         <div className="flex items-center gap-3">
-          <AddToBagButton price={price} onAdd={addToBag} className="flex-1" />
+          <InquiryLink product={product} selection={selection} className="flex-1" />
           <FavoriteButton product={product} className="size-14 bg-ivory hairline" />
         </div>
       </motion.div>

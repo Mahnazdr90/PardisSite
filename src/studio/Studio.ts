@@ -26,7 +26,6 @@ const FRAME_BUDGET_MS = 7;
 
 const FLOORS: Record<FloorId, { color: string; gain: number }> = {
   light: { color: '#c9b9a6', gain: 0.8 },
-  burgundy: { color: '#6b1c25', gain: 1.15 },
 };
 
 interface Job {

@@ -32,3 +32,12 @@ export const SPRING = {
 
 /** Delay between siblings in a cascade, in seconds. */
 export const STAGGER = 0.065;
+
+/**
+ * A line of masked type (see the `line-mask` utility) rising into place. It
+ * starts far enough down that no dot or stroke shows through the mask's padding.
+ */
+export const MASKED_LINE = {
+  hidden: { y: '140%' },
+  show: { y: '0%', transition: TIMING.reveal },
+};

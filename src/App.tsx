@@ -1,16 +1,22 @@
 import { AnimatePresence, MotionConfig } from 'motion/react';
-import { useMemo, useState } from 'react';
-import { CartDrawer } from '@/components/cart/CartDrawer';
-import { CollectionSection } from '@/components/collection/CollectionSection';
+import { useCallback, useMemo, useState } from 'react';
+import { CollectionPage } from '@/components/collection/CollectionPage';
+import { NewArrivalsSection } from '@/components/collection/NewArrivalsSection';
 import { HeroSection } from '@/components/hero/HeroSection';
 import { Footer } from '@/components/layout/Footer';
 import { Header } from '@/components/layout/Header';
+import { SearchDialog } from '@/components/layout/SearchDialog';
 import { SmoothScroll } from '@/components/layout/SmoothScroll';
 import { ProductDetail } from '@/components/product/ProductDetail';
-import { AtelierSection } from '@/components/sections/AtelierSection';
-import { CareSection } from '@/components/sections/CareSection';
+import { ArtSection } from '@/components/sections/ArtSection';
+import { CollectionsCarousel } from '@/components/sections/CollectionsCarousel';
+import { ContactSection } from '@/components/sections/ContactSection';
+import { StatementSection } from '@/components/sections/StatementSection';
+import { StorySection } from '@/components/sections/StorySection';
+import { findCollection } from '@/data/collections';
 import { findProduct } from '@/data/products';
 import { navigate, useRoute } from '@/lib/route';
+import { CollectionNavContext, type CollectionNav } from '@/state/CollectionNav';
 import { PieceNavContext, type Origin, type PieceNav } from '@/state/PieceNav';
 import { ShopProvider, useShop } from '@/state/ShopProvider';
 import type { Pose } from '@/studio/types';
@@ -27,69 +33,106 @@ export default function App() {
   );
 }
 
+/**
+ * The homepage, in the order of the Pardis design. Collection pages, piece
+ * pages and search open over it; a piece opened from a collection opens over
+ * the collection's page.
+ */
 function Storefront() {
-  const { productId } = useRoute();
-  const { bagOpen, notice } = useShop();
-  const [entry, setEntry] = useState<{ origin: Origin; pose: Pose | null }>({ origin: 'grid', pose: null });
+  const { collectionId, productId } = useRoute();
+  const { notice } = useShop();
+  const [entry, setEntry] = useState<{ id: string | null; origin: Origin; pose: Pose | null }>({
+    id: null,
+    origin: 'grid',
+    pose: null,
+  });
+  const [searching, setSearching] = useState(false);
 
+  const collection = findCollection(collectionId);
   const product = findProduct(productId);
   const activeId = product?.id ?? null;
+  const openCollectionId = collection?.id ?? null;
 
-  const nav = useMemo<PieceNav>(
+  // A piece reached by a link rather than a click belongs to the collection it is listed under, if any.
+  const picked = product !== undefined && entry.id === product.id;
+  const origin: Origin = picked ? entry.origin : collection ? 'collection' : 'grid';
+
+  const pieceNav = useMemo<PieceNav>(
     () => ({
       activeId,
-      open(id, origin, pose) {
-        setEntry({ origin, pose: pose ?? null });
-        navigate.open(id);
+      open(id, from, pose) {
+        setEntry({ id, origin: from, pose: pose ?? null });
+        navigate.openPiece(id);
       },
       close: navigate.close,
     }),
     [activeId],
   );
 
-  const overlaid = Boolean(product) || bagOpen;
+  const collectionNav = useMemo<CollectionNav>(
+    () => ({ activeId: openCollectionId, open: navigate.openCollection, close: navigate.close }),
+    [openCollectionId],
+  );
+
+  const openSearch = useCallback(() => setSearching(true), []);
+  const closeSearch = useCallback(() => setSearching(false), []);
+  const overlaid = Boolean(collection || product) || searching;
 
   return (
-    <PieceNavContext value={nav}>
-      <SmoothScroll locked={overlaid}>
-        <div inert={overlaid}>
-          <a
-            href="#collection"
-            className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-ink focus:px-5 focus:py-3 focus:text-ivory"
-          >
-            Skip to the collection
-          </a>
-          <Header />
-          <main>
-            <HeroSection />
-            <CollectionSection />
-            <AtelierSection />
-            <CareSection />
-          </main>
-          <div className="bg-stone">
+    <PieceNavContext value={pieceNav}>
+      <CollectionNavContext value={collectionNav}>
+        <SmoothScroll locked={overlaid}>
+          <div inert={overlaid}>
+            <a
+              href="#new"
+              className="sr-only focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-50 focus:rounded-full focus:bg-crimson focus:px-5 focus:py-3 focus:text-petal"
+            >
+              رفتن به تازه‌ها
+            </a>
+            <Header onSearch={openSearch} />
+            <main>
+              <HeroSection />
+              <StatementSection />
+              <CollectionsCarousel />
+              <ArtSection />
+              <NewArrivalsSection />
+              <StorySection />
+              <ContactSection />
+            </main>
             <Footer />
           </div>
-        </div>
 
-        <AnimatePresence>
-          {product && (
-            <ProductDetail
-              key={product.id}
-              product={product}
-              origin={entry.origin}
-              startPose={entry.pose}
-              onClose={nav.close}
-              covered={bagOpen}
-            />
-          )}
-        </AnimatePresence>
+          {/* A collection's page comes first, so a piece opened from it lies on top. */}
+          <AnimatePresence>
+            {collection && (
+              <CollectionPage
+                key={collection.id}
+                collection={collection}
+                covered={Boolean(product)}
+                onClose={navigate.close}
+              />
+            )}
+          </AnimatePresence>
 
-        <CartDrawer />
+          <AnimatePresence>
+            {product && (
+              <ProductDetail
+                key={product.id}
+                product={product}
+                origin={origin}
+                startPose={picked ? entry.pose : null}
+                onClose={navigate.close}
+              />
+            )}
+          </AnimatePresence>
 
-        <p className="sr-only" role="status" aria-live="polite">
-          {notice}
-        </p>
-      </SmoothScroll>
+          <SearchDialog open={searching} onClose={closeSearch} />
+
+          <p className="sr-only" role="status" aria-live="polite">
+            {notice}
+          </p>
+        </SmoothScroll>
+      </CollectionNavContext>
     </PieceNavContext>
   );
 }

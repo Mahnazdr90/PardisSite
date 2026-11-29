@@ -1,12 +1,9 @@
 import type { MouseEvent } from 'react';
+import logoLight from '@/assets/pardis-logo-light.png';
 import { useScrollTo } from '@/components/layout/SmoothScroll';
+import { BRAND, SECTIONS } from '@/data/brand';
 
-const LINKS = [
-  { href: '#collection', label: 'Collection' },
-  { href: '#atelier', label: 'Atelier' },
-  { href: '#care', label: 'Care' },
-];
-
+/** The design's footer: the four sections after a short rule, and the logo at the end side. */
 export function Footer() {
   const scrollTo = useScrollTo();
   const go = (selector: string) => (event: MouseEvent) => {
@@ -15,46 +12,19 @@ export function Footer() {
   };
 
   return (
-    <footer className="on-dark rounded-t-panel bg-ink text-ivory">
-      <div className="mx-auto max-w-[1440px] px-5 pt-20 pb-10 md:px-10 md:pt-28">
-        <div className="grid gap-12 md:grid-cols-12">
-          <div className="md:col-span-6">
-            <p className="type-section">Maison Aurèle</p>
-            <p className="mt-6 max-w-[22rem] text-ivory/70">
-              Fine jewelry made to order in Lyon, in recycled gold and stones we can trace.
-            </p>
-          </div>
-
-          <div className="md:col-span-3">
-            <h2 className="font-sans text-sm font-medium tracking-normal text-ivory/55">Visit</h2>
-            <address className="mt-4 text-[0.9375rem] leading-relaxed not-italic">
-              12 rue des Capucins
-              <br />
-              69001 Lyon, France
-              <br />
-              By appointment, Tuesday to Saturday
-            </address>
-          </div>
-
-          <div className="md:col-span-3">
-            <h2 className="font-sans text-sm font-medium tracking-normal text-ivory/55">Explore</h2>
-            <ul className="mt-4 space-y-2 text-[0.9375rem]">
-              {LINKS.map((link) => (
-                <li key={link.href}>
-                  <a href={link.href} onClick={go(link.href)} className="link-underline">
-                    {link.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-            <p className="mt-6 text-[0.9375rem] text-ivory/70">atelier@maison-aurele.example</p>
-          </div>
-        </div>
-
-        <div className="mt-20 flex flex-col gap-2 border-t border-line-light pt-6 text-sm text-ivory/55 md:flex-row md:justify-between">
-          <p>© 2026 Maison Aurèle</p>
-          <p>A concept storefront. Pieces, prices and people are sample data.</p>
-        </div>
+    <footer className="on-dark border-t border-petal/15 bg-crimson text-petal">
+      <div className="mx-auto flex max-w-[1440px] flex-col items-center gap-8 px-6 py-10 md:flex-row md:justify-between md:px-12 md:py-12 lg:px-24">
+        <nav aria-label="بخش‌ها" className="flex flex-wrap items-center justify-center gap-x-8 gap-y-3 md:gap-x-10">
+          <span aria-hidden className="hidden h-8 w-px bg-petal/30 md:block" />
+          {SECTIONS.map((link) => (
+            <a key={link.href} href={link.href} onClick={go(link.href)} className="link-underline text-[0.9375rem] text-petal/85">
+              {link.label}
+            </a>
+          ))}
+        </nav>
+        <a href="#top" onClick={go('#top')} className="rounded-lg">
+          <img src={logoLight} alt={BRAND.name} width={400} height={317} loading="lazy" className="h-16 w-auto md:h-20" />
+        </a>
       </div>
     </footer>
   );

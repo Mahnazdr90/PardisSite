@@ -31,14 +31,14 @@ export function SpecAccordion({ sections }: SpecAccordionProps) {
                 aria-expanded={expanded}
                 aria-controls={panelId}
                 onClick={() => setOpen(expanded ? null : section.id)}
-                className="flex h-16 w-full items-center justify-between text-left text-[0.9375rem] font-medium"
+                className="flex h-16 w-full items-center justify-between text-start text-[0.9375rem] font-medium"
               >
                 {section.title}
                 <span aria-hidden className="relative block size-4">
-                  <span className="absolute top-1/2 left-0 h-px w-full bg-ink" />
+                  <span className="absolute inset-x-0 top-1/2 h-px bg-ink" />
                   <span
                     className={cn(
-                      'absolute top-1/2 left-0 h-px w-full bg-ink transition-transform duration-500 ease-lux',
+                      'absolute inset-x-0 top-1/2 h-px bg-ink transition-transform duration-500 ease-lux',
                       expanded ? 'rotate-0' : 'rotate-90',
                     )}
                   />
@@ -57,7 +57,7 @@ export function SpecAccordion({ sections }: SpecAccordionProps) {
                   exit={{ height: 0, opacity: 0 }}
                   transition={{ duration: 0.55, ease: EASE }}
                 >
-                  <dl className="grid grid-cols-[7.5rem_1fr] gap-x-4 gap-y-3 pb-7 text-[0.9375rem]">
+                  <dl className="grid grid-cols-[7rem_1fr] gap-x-4 gap-y-3 pb-7 text-[0.9375rem]">
                     {section.rows.map((row) => (
                       <div key={row.label} className="contents">
                         <dt className="text-taupe">{row.label}</dt>

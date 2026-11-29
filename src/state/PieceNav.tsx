@@ -6,7 +6,11 @@ import type { Pose } from '@/studio/types';
  * its picture can travel from that exact element into the stage and back.
  */
 
-export type Origin = 'hero' | 'grid';
+/**
+ * Where a piece was opened from: a card on the homepage, a card on a
+ * collection's page, or a result in search (which has no card to grow out of).
+ */
+export type Origin = 'grid' | 'collection' | 'search';
 
 export interface PieceNav {
   /** The piece that is open, if any. */

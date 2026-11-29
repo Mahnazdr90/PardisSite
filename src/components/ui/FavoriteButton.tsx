@@ -11,7 +11,7 @@ interface FavoriteButtonProps {
   className?: string;
 }
 
-/** Saves a piece. The heart springs when pressed and throws off a ring when it fills. */
+/** Saves a piece to the shopper's favourites (پسندیده‌ها). The heart springs when pressed and throws off a ring when it fills. */
 export function FavoriteButton({ product, className }: FavoriteButtonProps) {
   const { saved, toggleSaved } = useShop();
   const [heart, animate] = useAnimate<HTMLSpanElement>();
@@ -26,7 +26,7 @@ export function FavoriteButton({ product, className }: FavoriteButtonProps) {
     <motion.button
       type="button"
       aria-pressed={on}
-      aria-label={on ? `Remove ${product.name} from saved` : `Save ${product.name}`}
+      aria-label={on ? `برداشتن ${product.name} از پسندیده‌ها` : `افزودن ${product.name} به پسندیده‌ها`}
       onClick={toggle}
       whileTap={{ scale: 0.88 }}
       className={cn(

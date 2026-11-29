@@ -15,6 +15,7 @@ import { metalOf, paramsOf, pictureLabel } from '@/data/shop';
 import type { Product, Selection } from '@/data/types';
 import { cn } from '@/lib/cn';
 import { clamp, useOnFrameChange } from '@/lib/hooks';
+import { TOWARD_END } from '@/lib/locale';
 import { tileId, visualId, type Origin } from '@/state/PieceNav';
 import { ProductVisual, type ProductVisualHandle } from '@/studio/ProductVisual';
 import type { Pose, Shot } from '@/studio/types';
@@ -190,7 +191,9 @@ export function ProductStage({ product, selection, origin, startPose, desktop }:
     drag.current = null;
     setTurning(false);
     const travelled = event.clientX - held.x;
-    go(!cancelled && Math.abs(travelled) > SWIPE ? index + (travelled < 0 ? 1 : -1) : index);
+    // Like a carousel: dragging toward where reading starts brings on the next view, whose dot sits further along.
+    const forward = travelled * TOWARD_END < 0;
+    go(!cancelled && Math.abs(travelled) > SWIPE ? index + (forward ? 1 : -1) : index);
   };
 
   const rest = () => {
@@ -202,9 +205,9 @@ export function ProductStage({ product, selection, origin, startPose, desktop }:
   const glowY = useTransform(leanY, [-1, 1], ['-22%', '22%']);
 
   const radius = desktop ? 28 : 0;
-  // From the hero there is no tile to grow out of, so the stage's own tile fades in instead.
+  // From search there is no tile to grow out of, so the stage's own tile fades in instead.
   const standalone =
-    origin === 'hero'
+    origin === 'search'
       ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 }, transition: { duration: 0.5, ease: EASE } }
       : { transition: TIMING.layout };
 
@@ -265,7 +268,7 @@ export function ProductStage({ product, selection, origin, startPose, desktop }:
         variants={chrome}
         className="absolute inset-x-0 bottom-0 flex items-center justify-between px-5 pb-12 lg:px-7 lg:pb-5"
       >
-        <span className="type-label w-28 text-ink/70" aria-live="polite">
+        <span className="type-label w-36 text-ink/70" aria-live="polite">
           <AnimatePresence mode="wait" initial={false}>
             <motion.span
               key={views[index].id}
@@ -280,12 +283,12 @@ export function ProductStage({ product, selection, origin, startPose, desktop }:
           </AnimatePresence>
         </span>
 
-        <div role="group" aria-label="Views of this piece" className="flex items-center">
+        <div role="group" aria-label="نماهای این قطعه" className="flex items-center">
           {views.map((view, i) => (
             <button
               key={view.id}
               type="button"
-              aria-label={`${view.label} view`}
+              aria-label={`نمای ${view.label}`}
               aria-pressed={i === index}
               onClick={() => go(i)}
               className="group grid h-11 cursor-pointer place-items-center px-2"
@@ -305,12 +308,12 @@ export function ProductStage({ product, selection, origin, startPose, desktop }:
 
         <span
           className={cn(
-            'type-label flex w-28 items-center justify-end gap-1.5 text-ink/70 transition-opacity duration-700',
+            'type-label flex w-36 items-center justify-end gap-1.5 whitespace-nowrap text-ink/70 transition-opacity duration-700',
             handled && 'opacity-0',
           )}
         >
-          <TurnIcon width={16} height={16} />
-          Drag to turn
+          <TurnIcon width={16} height={16} className="shrink-0" />
+          بکشید و بچرخانید
         </span>
       </motion.div>
     </div>

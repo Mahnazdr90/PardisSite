@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { useId, useRef, type KeyboardEvent } from 'react';
 import type { OptionGroup } from '@/data/types';
 import { cn } from '@/lib/cn';
+import { RTL } from '@/lib/locale';
 import { METALS } from '@/studio/metals';
 import type { MetalId } from '@/studio/types';
 import { SPRING, TIMING } from '@/theme/motion';
@@ -25,12 +26,16 @@ export function OptionSelector({ group, value, onChange, scope }: OptionSelector
   const currentIndex = group.values.indexOf(current);
 
   const onKeyDown = (event: KeyboardEvent) => {
-    const step = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1 : event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : 0;
+    // Left and right follow the row as it reads: in Persian the next pill is to the left.
+    const next = RTL ? 'ArrowLeft' : 'ArrowRight';
+    const previous = RTL ? 'ArrowRight' : 'ArrowLeft';
+    const step =
+      event.key === next || event.key === 'ArrowDown' ? 1 : event.key === previous || event.key === 'ArrowUp' ? -1 : 0;
     if (!step) return;
     event.preventDefault();
-    const next = (currentIndex + step + group.values.length) % group.values.length;
-    onChange(group.values[next].id);
-    buttons.current[next]?.focus();
+    const target = (currentIndex + step + group.values.length) % group.values.length;
+    onChange(group.values[target].id);
+    buttons.current[target]?.focus();
   };
 
   return (
@@ -39,7 +44,7 @@ export function OptionSelector({ group, value, onChange, scope }: OptionSelector
         <span id={labelId} className="text-[0.9375rem] font-medium">
           {group.label}
         </span>
-        <span className="type-label text-right">
+        <span className="type-label text-end">
           <AnimatePresence mode="wait" initial={false}>
             <motion.span
               key={current.id}

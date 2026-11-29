@@ -4,7 +4,7 @@ export interface Metal {
   label: string;
   /** How the alloy is written in a spec sheet. */
   alloy: string;
-  /** Parts per thousand, as struck in the hallmark. */
+  /** Parts per thousand, as struck in the hallmark (in Western digits, as on the metal itself). */
   fineness: string;
   /** Flat colour for UI swatches. */
   swatch: string;
@@ -17,8 +17,8 @@ export interface Metal {
 
 export const METALS: Record<MetalId, Metal> = {
   yellow: {
-    label: 'Yellow gold',
-    alloy: '18k yellow gold, recycled',
+    label: 'طلای زرد',
+    alloy: 'طلای زرد ۱۸ عیار، بازیافتی',
     fineness: '750',
     swatch: '#DDB871',
     render: '#F8D58C',
@@ -26,8 +26,8 @@ export const METALS: Record<MetalId, Metal> = {
     density: 1,
   },
   rose: {
-    label: 'Rose gold',
-    alloy: '18k rose gold, recycled',
+    label: 'طلای رز',
+    alloy: 'طلای رز ۱۸ عیار، بازیافتی',
     fineness: '750',
     swatch: '#DFA98F',
     render: '#F7CFC0',
@@ -35,8 +35,8 @@ export const METALS: Record<MetalId, Metal> = {
     density: 0.97,
   },
   platinum: {
-    label: 'Platinum',
-    alloy: '950 platinum',
+    label: 'پلاتین',
+    alloy: 'پلاتین با عیار ۹۵۰',
     fineness: '950',
     swatch: '#D3D0CB',
     render: '#E2E5E9',

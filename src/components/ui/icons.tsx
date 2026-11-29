@@ -32,10 +32,10 @@ export function HeartIcon({ filled = false, ...props }: IconProps & { filled?: b
   );
 }
 
-export const BagIcon = (props: IconProps) => (
+export const SearchIcon = (props: IconProps) => (
   <Icon {...props}>
-    <path d="M5.2 8.5h13.6l-.9 11.2H6.1L5.2 8.5Z" />
-    <path d="M9 8.5V7a3 3 0 0 1 6 0v1.5" />
+    <circle cx="10.8" cy="10.8" r="6.3" />
+    <path d="M15.4 15.4L20 20" />
   </Icon>
 );
 
@@ -51,21 +51,29 @@ export const ArrowLeftIcon = (props: IconProps) => (
   </Icon>
 );
 
-export const ArrowUpRightIcon = (props: IconProps) => (
+export const ArrowDownIcon = (props: IconProps) => (
   <Icon {...props}>
-    <path d="M7.5 16.5l9-9m0 0H9m7.5 0V15" />
+    <path d="M12 4.5v15m0 0l-5-5m5 5l5-5" />
   </Icon>
 );
 
-export const PlusIcon = (props: IconProps) => (
+/** A chevron pointing left; flip it for right. */
+export const ChevronLeftIcon = (props: IconProps) => (
   <Icon {...props}>
-    <path d="M12 5.5v13M5.5 12h13" />
+    <path d="M14.5 6.5L9 12l5.5 5.5" />
   </Icon>
 );
 
-export const MinusIcon = (props: IconProps) => (
+/** Media controls keep their direction in right-to-left layouts: play always points right. */
+export const PlayIcon = (props: IconProps) => (
   <Icon {...props}>
-    <path d="M5.5 12h13" />
+    <path d="M8 5.8v12.4a.6.6 0 0 0 .9.5l9.7-6.2a.6.6 0 0 0 0-1L8.9 5.3a.6.6 0 0 0-.9.5Z" fill="currentColor" />
+  </Icon>
+);
+
+export const PauseIcon = (props: IconProps) => (
+  <Icon strokeWidth="2.2" {...props}>
+    <path d="M9 6.5v11m6-11v11" />
   </Icon>
 );
 

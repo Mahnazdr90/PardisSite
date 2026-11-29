@@ -3,20 +3,28 @@
 
 /* ──────────────────────────────────────────────────────────────────────────
    ThemeTokens
-   The palette, type and geometry from the brief, exposed to Tailwind as
-   utilities (bg-ivory, text-ink, rounded-card, ease-lux …) and to plain CSS
-   as custom properties (var(--color-burgundy) …).
+   The palette and type, exposed to Tailwind as utilities (bg-crimson,
+   text-petal, rounded-card, ease-lux …) and to plain CSS as custom
+   properties (var(--color-crimson) …). The crimson, creams and bronze are
+   measured from the Pardis homepage design (design/homepage-reference.webp).
    ────────────────────────────────────────────────────────────────────────── */
 @theme {
   --color-*: initial;
 
-  /* Canvas and surfaces */
+  /* The design: crimson bands, cream bands, and the light type set on crimson */
+  --color-crimson: #570003;
+  --color-parchment: #ecd5b8;
+  --color-parchment-light: #f5e3d0;
+  --color-linen: #dfcbb3;
+  --color-petal: #fde3cf;
+  --color-bronze: #85503d;
+
+  /* Surfaces of the piece pages */
   --color-ivory: #faf6f0;
   --color-stone: #f2ede6;
   --color-sand: #e6dfd5;
 
   /* Accents */
-  --color-burgundy: #591920;
   --color-camel: #c7ac92;
   --color-rust: #b44924;
 
@@ -37,8 +45,11 @@
   --color-white: #ffffff;
   --color-black: #000000;
 
-  --font-display: "Noto Serif Display Variable", "Noto Serif Display", "Didot", "Bodoni 72", Georgia, serif;
-  --font-sans: "Instrument Sans Variable", "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  /* One Persian sans for everything, as in the design: Vazirmatn, a free
+     typeface close to IRANYekan. To switch to a licensed IRANYekan, add its
+     @font-face and put its family first in both stacks. */
+  --font-display: "Vazirmatn Variable", "Vazirmatn", Tahoma, ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Vazirmatn Variable", "Vazirmatn", Tahoma, ui-sans-serif, system-ui, sans-serif;
 
   --radius-chip: 20px;
   --radius-card: 24px;
@@ -101,16 +112,17 @@
   body {
     font-family: var(--font-sans);
     font-size: 1rem;
-    line-height: 1.6;
+    /* Persian needs more room between lines than Latin: dots and descenders sit outside the x-height. */
+    line-height: 1.85;
     overflow-x: clip;
   }
 
+  /* No tracking anywhere: spacing out a joined script breaks the joins between its letters. */
   h1,
   h2,
   h3 {
     font-family: var(--font-display);
-    font-weight: 400;
-    letter-spacing: -0.02em;
+    font-weight: 500;
     text-wrap: balance;
   }
 
@@ -127,74 +139,84 @@
   }
 
   ::selection {
-    background: var(--color-burgundy);
-    color: var(--color-ivory);
+    background: var(--color-crimson);
+    color: var(--color-petal);
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-burgundy);
+    outline: 2px solid var(--color-crimson);
     outline-offset: 3px;
   }
 
   .on-dark :focus-visible,
   .on-dark:focus-visible {
-    outline-color: var(--color-camel);
+    outline-color: var(--color-petal);
   }
 }
 
-/* Type roles. The display face is cut for large sizes, so its weight steps up
-   as the size comes down: hairlines stay visible on a 1x screen. */
+/* Type roles, after the design: a medium-weight display line for the hero and
+   bolder statements for the bands. */
 @utility type-hero {
   font-family: var(--font-display);
-  font-weight: 300;
-  font-stretch: 90%;
-  /* Sized so the longest headline line, indent included, always fits its column on one line. */
-  font-size: clamp(2.5rem, 14vw - 0.4rem, 6rem);
-  line-height: 0.96;
-  letter-spacing: -0.03em;
+  font-weight: 500;
+  font-size: clamp(3rem, 2rem + 4.6vw, 6rem);
+  line-height: 1.22;
   white-space: nowrap;
-  @media (width >= 64rem) {
-    font-size: clamp(4rem, 8vw - 0.6rem, 6.75rem);
-  }
 }
 
+/* The large two- and three-line statements on the cream and crimson bands. */
+@utility type-statement {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(2rem, 1.3rem + 2.9vw, 4rem);
+  line-height: 1.42;
+}
+
+/* Section titles such as "مجموعه‌های پردیس". */
 @utility type-section {
   font-family: var(--font-display);
-  font-weight: 300;
-  font-stretch: 92%;
-  font-size: clamp(2.5rem, 1.4rem + 3.6vw, 4.75rem);
-  line-height: 1;
-  letter-spacing: -0.025em;
+  font-weight: 700;
+  font-size: clamp(1.625rem, 1.3rem + 1.1vw, 2.375rem);
+  line-height: 1.4;
 }
 
 @utility type-title {
   font-family: var(--font-display);
-  font-weight: 400;
-  font-stretch: 94%;
-  font-size: clamp(2.25rem, 1.5rem + 2.4vw, 3.75rem);
-  line-height: 1.02;
-  letter-spacing: -0.02em;
+  font-weight: 600;
+  font-size: clamp(2rem, 1.4rem + 2vw, 3.25rem);
+  line-height: 1.4;
 }
 
 @utility type-price {
   font-family: var(--font-display);
-  font-weight: 400;
-  font-variant-numeric: lining-nums tabular-nums;
-  letter-spacing: -0.01em;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 @utility type-label {
-  font-size: 0.8125rem;
-  line-height: 1.35;
-  letter-spacing: 0.01em;
+  font-size: 0.875rem;
+  line-height: 1.6;
   color: var(--color-taupe);
+}
+
+/* One line of kinetic type: it clips its text so the text can rise into view
+   from below. The padding gives dots and descenders room inside the clip, and
+   the negative margins hand that room back so the line keeps its height. Put
+   these in a flex column, where the margins of neighbouring lines cannot collapse. */
+@utility line-mask {
+  display: block;
+  overflow: hidden;
+  padding-block: 0.32em;
+  margin-block: -0.32em;
+  padding-inline: 0.08em;
+  margin-inline: -0.08em;
 }
 
 @utility hairline {
   border: 1px solid var(--color-line);
 }
 
-/* A text link whose underline draws in from the left. */
+/* A text link whose underline draws in from where reading starts. */
 @utility link-underline {
   position: relative;
   &::after {
@@ -207,10 +229,23 @@
     transform-origin: left;
     transition: transform 0.5s var(--ease-lux);
   }
+  &:dir(rtl)::after {
+    transform-origin: right;
+  }
   &:hover::after,
   &:focus-visible::after {
     transform: scaleX(1);
   }
+}
+
+/* Crimson velvet for the closing band: folds of light and shade drawn with gradients. */
+@utility velvet {
+  background-color: var(--color-crimson);
+  background-image:
+    radial-gradient(70% 120% at 12% 115%, rgb(140 12 22 / 0.55), transparent 60%),
+    radial-gradient(55% 90% at 78% -10%, rgb(120 8 18 / 0.5), transparent 62%),
+    radial-gradient(40% 70% at 55% 70%, rgb(20 0 2 / 0.45), transparent 70%),
+    linear-gradient(162deg, rgb(30 0 2 / 0.55) 0%, transparent 38%, rgb(110 6 14 / 0.35) 58%, transparent 74%, rgb(25 0 2 / 0.5) 100%);
 }
 
 @utility no-scrollbar {

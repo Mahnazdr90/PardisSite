@@ -1,8 +1,14 @@
-# Maison Aurèle
+# پردیس جواهریان (Pardis Javaherian)
 
-A concept storefront for fine jewelry: React 19, Tailwind CSS 4, Motion (the
-library formerly published as Framer Motion), Lenis, and a small three.js
-"studio" that renders every piece live instead of loading product photos.
+The website of Pardis Javaherian: a Persian, right-to-left brand site laid out
+after the company's homepage design (`design/homepage-reference.webp`), with a
+catalogue of pieces rendered live in 3D. There is no bag or checkout: each
+piece page ends in an inquiry by email. (The project folder still carries its
+working name, `maison-aurele`.)
+
+Built with React 19, Tailwind CSS 4, Motion (the library formerly published as
+Framer Motion), Lenis, and a small three.js "studio" that renders every piece
+live instead of loading product photos.
 
 ## Run it
 
@@ -18,53 +24,182 @@ start the dev server with that copy. The site opens at http://127.0.0.1:5173.
 Other scripts: `npm run build` (type-check and production bundle),
 `npm run preview` (serve the bundle), `npm run typecheck`.
 
+## The homepage, top to bottom
+
+Each band follows the design, in its order:
+
+1. **Header** (`layout/Header`): an outlined bar over the hero with the light
+   logo, the four sections, search and saved pieces. Once the page moves it
+   fills with crimson. The design's FA / EN switch is left out until there is
+   an English version.
+2. **Hero** (`hero/HeroSection`): "در امتدادِ درخشش" on crimson, the
+   photograph fading in from the end side.
+3. **Statement** (`sections/StatementSection`): "میراث هنر پارسی، بازآفریده برای امروز."
+4. **Collections** (`sections/CollectionsCarousel`): seven tall cards, one per
+   collection, in a row that snaps each card to the middle; the middle one is
+   larger and outlined. Every card opens its collection's page (below).
+5. **Art** (`sections/ArtSection`): "هنر، در جزئیات شکل می‌گیرد." over the atelier film.
+6. **New pieces and catalogue** (`collection/NewArrivalsSection`): four pieces
+   in a row, rendered live; "مشاهدهٔ همهٔ محصولات" opens all of them with the
+   filters. On phones the pieces sit in one row that swipes sideways.
+7. **Story** (`sections/StorySection`): the standard mark, and "از نسلی به نسل دیگر".
+8. **Contact** (`sections/ContactSection`): "آغاز یک همکاری ماندگار" on crimson velvet.
+9. **Footer** (`layout/Footer`).
+
+A collection opens over the page at `#/collection/<id>`
+(`collection/CollectionPage`). The card's photograph grows into the page on
+crimson velvet, beside the collection's name. Rings, necklaces, earrings and
+bracelets list the 3D catalogue's pieces of that kind, and a piece opened there
+lies over the collection (`#/collection/rings/piece/solene`); closing it goes
+back to the collection. Tiaras, sets and belts have no pieces in the catalogue
+yet, so their pages invite an inquiry by email instead.
+
+A piece opens over the page at `#/piece/<id>` (`product/ProductDetail`): the
+3D stage, options, price, specs, a heart, and "استعلام این قطعه", an email to
+the company with the piece and chosen options in the subject line. Search
+(`layout/SearchDialog`) finds pieces by name, stone, metal or kind.
+
+## Collection photographs
+
+The seven collections come from the company's folders of photographs
+(`E:\Claude\Picture` on this machine): each folder is one collection, named as
+the folder is, and the photograph inside it is the cover. The site keeps two
+copies of each in `src/assets/collections/`:
+
+| File | Used for |
+|---|---|
+| `<id>.jpg`, 640 px wide | The card on the homepage, and the picture that flies into the collection's page. |
+| `<id>-large.jpg`, up to 1280 px wide | The collection's page; it fades in over the card copy once loaded. |
+
+The ids are `rings` (انگشتر), `tiaras` (تاج), `bracelets` (دستبند), `sets`
+(سرویس), `belts` (کمربند), `necklaces` (گردنبند) and `earrings` (گوشواره).
+The set and belt originals are in the Display P3 colour space; their copies were
+converted to sRGB so the gold keeps its colour in every browser.
+
+Cards and pages show each photograph at 5:7, trimming its sides. Where the
+subject is off centre, `focus` in `src/data/collections.ts` moves the crop (the
+square belt photograph is shifted toward the belt). That file also holds each
+collection's name, the description read out to screen readers, the order of the
+row, and which kind of catalogue piece belongs to it. To change a photograph,
+replace both copies under the same names.
+
+## Placeholder pictures
+
+The design image is only 667 px wide, so its photographs cannot be reused at
+full size. Until the originals arrive, `src/assets/placeholders/` holds:
+
+| File | Stands in for |
+|---|---|
+| `hero.jpg` | The hero photograph. A still from the atelier film; the design's own photo has the header and headline baked into it. |
+| `standard.jpg`, `heritage.jpg` | The two story photographs, cut from the design and enlarged. |
+
+Replace a file with the original under the same name and nothing else needs
+to change. The velvet behind the contact band is drawn in CSS (`velvet` in
+`styles/index.css`).
+
 ## How it is organised
 
 ```
+brand/                  pardis-logo.png: the company's logo as supplied (1181×1181, transparent), kept as the source
+design/                 homepage-reference.webp: the homepage design the site follows
+public/media/           atelier-film.mp4 and atelier-film-poster.webp (its first frame)
 src/
+  assets/               The logo in ink (piece pages) and in light cream without its box (header, footer, collection
+                        pages); collections/ (the collection photographs); placeholders/
   styles/index.css      ThemeTokens: palette, type roles, radii, shadows, easing (Tailwind @theme)
   theme/motion.ts       ThemeTokens, motion half: the house curve, springs, stagger
-  data/                 The catalogue and the pure helpers that price and describe a piece
-  state/                ShopProvider (bag, saved pieces, filter) and PieceNav (open/close a piece)
-  lib/                  Hash router, small hooks, class-name helper
+  data/                 The catalogue, collections, the company's name and contact (brand.ts), and the helpers
+                        that price and describe a piece
+  state/                ShopProvider (saved pieces, filter, whether every piece shows), PieceNav and CollectionNav
+                        (open/close a piece or a collection)
+  lib/                  Hash router, small hooks, class-name helper, locale (Persian digits, direction)
   studio/               The renderer: light tent, metals, stones, the twelve models, <ProductVisual>
   components/
     hero/               HeroSection
-    collection/         CollectionSection, FilterPills, ProductCard
-    product/            ProductDetail (the page), ProductStage, OptionSelector, SpecAccordion, AddToBagButton
-    cart/               CartDrawer
-    sections/           AtelierSection, CareSection
-    layout/             Header, Footer, SmoothScroll, Wave
-    ui/                 MaskedText, RollingNumber, MagneticButton, FavoriteButton, Hallmark, icons
+    sections/           StatementSection, CollectionsCarousel, ArtSection, StorySection, ContactSection
+    collection/         NewArrivalsSection, FilterPills, ProductCard, CollectionPage
+    product/            ProductDetail (the page), ProductStage, OptionSelector, SpecAccordion, InquiryLink
+    layout/             Header, SearchDialog, Brand (logo and name), Footer, SmoothScroll
+    ui/                 MaskedText, RollingNumber, FavoriteButton, Hallmark, icons
 ```
+
+## Colour and type
+
+- **Colour.** The crimson (`#570003`), the creams (`#ecd5b8`, `#f5e3d0`), the
+  light type on crimson (`#fde3cf`) and the bronze (`#85503d`) are measured
+  from the design image. Each is one token in `styles/index.css`, so changing a
+  value there changes it everywhere.
+- **Type.** One Persian sans, Vazirmatn, for headings and text, as in the
+  design. It is a free typeface close to IRANYekan; to use a licensed
+  IRANYekan instead, add its `@font-face` and put its family first in
+  `--font-display` and `--font-sans`. Nothing Persian is letter-spaced, because
+  tracking breaks the joins in Persian script; the spaced capitals of
+  "PARDIS JAVAHERIAN" are Latin.
+
+## The atelier film
+
+`ArtSection` runs `public/media/atelier-film.mp4` behind its words: a pencil
+sketch of a gold collar necklace becomes a wax model, then the finished piece
+(20 seconds, 1280×720, H.264).
+
+- It plays muted and on a loop once most of it is on screen, with a short fade
+  to dark at the loop point so the jump back to the sketch is not a hard cut.
+- It pauses while it is scrolled out of view or covered by a piece page.
+- The round button in its corner pauses and plays it; its ring shows progress.
+- With reduce motion turned on, or where the browser refuses to autoplay (an
+  iPhone in Low Power Mode, for one), the poster stays up until the visitor
+  presses play.
+
+To change the film, replace `atelier-film.mp4` and export its first frame as
+`atelier-film-poster.webp`. The film has a sound track; it is never played.
 
 ## The studio
 
-There are no image files. `src/studio` builds each piece from jeweller's parts
-(bands, claws, bezels, brilliant-cut stones, pearls, cable chain) and
-photographs it under a procedural light tent. One WebGL context takes every
-picture and copies it into an ordinary `<canvas>`, so product pictures behave
-like images in the layout: they stack, transform and take part in the
+Piece pictures are not image files. `src/studio` builds each piece from
+jeweller's parts (bands, claws, bezels, brilliant-cut stones, pearls, cable
+chain) and photographs it under a procedural light tent. One WebGL context
+takes every picture and copies it into an ordinary `<canvas>`, so the pictures
+behave like images in the layout: they stack, transform and take part in the
 shared-element transition between a card and the product stage.
 
 Because the pieces are rendered, a product in `src/data/products.ts` is just a
 model name plus options. Choosing a metal recolours the piece, choosing a stone
-size or band width reshapes it, and dragging the stage turns it.
+size or band width reshapes it, and dragging the stage turns it. If WebGL is
+unavailable the pictures fall back to line art.
 
-If WebGL is unavailable the pictures fall back to line art and the rest of the
-site works as normal.
+## Persian and right to left
 
-To use photography instead, replace the body of `ProductVisual` with an
-`<img>`; nothing else depends on how the picture is produced.
+- **Direction.** `index.html` sets `lang="fa" dir="rtl"`. Layout uses logical
+  utilities (`ps-*`, `me-*`, `start-*`, `end-*`, `text-start`), so it mirrors
+  on its own. The few things that move sideways read `TOWARD_END` from
+  `src/lib/locale.ts`: a drag toward the right brings on the next view of a
+  piece, and in the option pills the left arrow key moves to the next choice.
+  Directional arrows flip with `rtl:` and `ltr:` variants; play and pause keep
+  their direction.
+- **Numbers.** Everything a visitor reads uses Persian digits and separators
+  (`formatNumber` in `src/lib/locale.ts`, built on `Intl.NumberFormat('fa-IR')`).
+  Prices on piece pages are in US dollars, written as the amount followed by دلار.
 
 ## Behaviour worth knowing
 
-- **Routing.** A piece opens at `#/piece/<id>`, so it has a shareable link and
-  the browser's Back button closes it.
-- **Persistence.** The bag and saved pieces are kept in `localStorage`.
+- **Routing.** Collections open at `#/collection/<id>` and pieces at
+  `#/piece/<id>`, or `#/collection/<id>/piece/<id>` when opened from a
+  collection, so each has a shareable link. The browser's Back button closes
+  the page on top; so do "بازگشت" and Escape. A page reached by a link closes
+  to the page beneath it rather than leaving the site (`src/lib/route.ts`).
+- **Swipe rows.** The collections row and the new-pieces row on phones
+  deliberately have no `layoutScroll`: with it, a picture flying back from a
+  collection's or a piece's page aims for the card's unswiped position.
+- **Persistence.** Saved pieces are kept in `localStorage`.
 - **Reduced motion.** With the operating system's reduce-motion setting on,
-  smooth scrolling, levitation, parallax, tilt and layout animation are all
-  switched off; state changes still cross-fade.
-- **Checkout** is not connected. The button says so.
+  smooth scrolling, tilt and layout animation are switched off and the film
+  waits to be played; state changes still cross-fade.
 
-All names, prices, stones and addresses are sample data.
+Apart from the company's name, logo and the design's wording, the pieces,
+prices, stones, piece descriptions and the contact email are sample data. The
+piece pages still mention the concept store's Lyon atelier, and the hallmark
+drawing still shows the old maker's initials, MA.
+
+To change the company's name or email, edit `src/data/brand.ts`; the header,
+footer, piece pages and inquiry links all read it. The page title and
+description in `index.html` are written out separately.

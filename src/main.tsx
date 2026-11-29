@@ -1,5 +1,4 @@
-import '@fontsource-variable/noto-serif-display/wdth.css';
-import '@fontsource-variable/instrument-sans/wght.css';
+import '@fontsource-variable/vazirmatn/wght.css';
 import 'lenis/dist/lenis.css';
 import './styles/index.css';
 

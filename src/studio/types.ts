@@ -8,8 +8,11 @@ export type MetalId = 'yellow' | 'rose' | 'platinum';
 
 export type StoneId = 'diamond' | 'garnet' | 'emerald';
 
-/** What the piece stands over; it tints the reflections from below. */
-export type FloorId = 'light' | 'burgundy';
+/**
+ * What the piece stands over; it tints the reflections from below. Each floor
+ * costs a baked environment at start-up, so only the one in use is defined.
+ */
+export type FloorId = 'light';
 
 export type ModelId =
   | 'solitaire'

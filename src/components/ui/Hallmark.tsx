@@ -1,4 +1,5 @@
 import { cn } from '@/lib/cn';
+import { formatNumber } from '@/lib/locale';
 
 interface HallmarkProps {
   /** Parts per thousand: 750 for 18k gold, 950 for platinum. */
@@ -10,13 +11,14 @@ const lettering = { fontFamily: 'var(--font-display)' };
 
 /**
  * The two marks struck into every piece: the maker's lozenge and the fineness
- * of the metal. Drawn the way they appear under a loupe.
+ * of the metal. Drawn the way they appear under a loupe, so the stamped letters
+ * and digits stay Latin, as they are on the metal; the spoken label is Persian.
  */
 export function Hallmark({ fineness, className }: HallmarkProps) {
   return (
     <span
       role="img"
-      aria-label={`Hallmarks: maker's mark M A, fineness ${fineness}`}
+      aria-label={`انگ‌ها: نشان سازنده MA و عیار ${formatNumber(Number(fineness))}`}
       className={cn('inline-flex items-center gap-1.5', className)}
     >
       <svg viewBox="0 0 38 24" className="h-6 w-auto" aria-hidden>
