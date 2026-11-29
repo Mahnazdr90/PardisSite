@@ -72,7 +72,7 @@ export function CollectionsCarousel() {
     // A click that asks for a new tab or window keeps the link's own behaviour.
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    nav.open(collection.id);
+    nav.open(collection.id, true);
   };
 
   return (

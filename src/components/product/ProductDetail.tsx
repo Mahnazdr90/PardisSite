@@ -180,7 +180,7 @@ export function ProductDetail({ product, origin, startPose, onClose }: ProductDe
                 <Hallmark fineness={metal.fineness} />
               </motion.span>
             </AnimatePresence>
-            <span className="type-label">پرداخت دستی در لیون، با انگ عیار</span>
+            <span className="type-label">انگ عیار، بر هر قطعه</span>
           </motion.div>
 
           <motion.p variants={rise} className="mt-7 max-w-[31rem] text-[1.0625rem] leading-relaxed">

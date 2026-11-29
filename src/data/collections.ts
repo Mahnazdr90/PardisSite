@@ -96,6 +96,12 @@ export const COLLECTIONS: Collection[] = [
 /** The row opens on the middle card of the seven: سرویس. */
 export const FEATURED_COLLECTION = 3;
 
+/**
+ * The collection the hero photograph shows. Its name sits above the headline,
+ * and "مشاهده مجموعه" opens its page. Change it along with the photograph.
+ */
+export const HERO_COLLECTION = 'necklaces';
+
 export function findCollection(id: string | null | undefined): Collection | undefined {
   return id ? COLLECTIONS.find((collection) => collection.id === id) : undefined;
 }

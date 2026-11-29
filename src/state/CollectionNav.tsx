@@ -4,7 +4,11 @@ import { createContext, use } from 'react';
 export interface CollectionNav {
   /** The collection whose page is open, if any. */
   activeId: string | null;
-  open(collectionId: string): void;
+  /**
+   * `fromCard`: opened from the collection's card in the row, so the card's photograph grows into the
+   * page. From anywhere else the card may be out of sight, and the page's photograph fades in instead.
+   */
+  open(collectionId: string, fromCard?: boolean): void;
   close(): void;
 }
 

@@ -14,6 +14,8 @@ import { EASE, MASKED_LINE, STAGGER, TIMING } from '@/theme/motion';
 
 interface CollectionPageProps {
   collection: Collection;
+  /** True when opened from the collection's card: the card's photograph grows into the page and returns to it. */
+  grows: boolean;
   /** True while a piece's page is open over this one. */
   covered: boolean;
   onClose(): void;
@@ -43,6 +45,13 @@ const rise: Variants = {
   show: { opacity: 1, y: 0, transition: TIMING.enter },
 };
 
+/** For a page opened by a link rather than its card: the photograph rises into place with the page. */
+const photo: Variants = {
+  hidden: { opacity: 0, y: 28 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.9, ease: EASE, delay: 0.1 } },
+  exit: { opacity: 0, transition: { duration: 0.3 } },
+};
+
 const sheet: Variants = {
   hidden: { opacity: 0, y: 44 },
   show: { opacity: 1, y: 0, transition: { duration: 0.8, ease: EASE, delay: 0.55 } },
@@ -50,13 +59,13 @@ const sheet: Variants = {
 };
 
 /**
- * CollectionPage: one collection, opened over the storefront from its card.
- * The card's photograph grows into the page while the crimson velvet fades
- * in behind it; Back (or Escape) sends it home. Collections that the 3D
+ * CollectionPage: one collection, opened over the storefront. Opened from its
+ * card, the card's photograph grows into the page while the crimson velvet
+ * fades in behind it; Back (or Escape) sends it home. Collections that the 3D
  * catalogue covers list its pieces below, and each opens its own page over
  * this one. The others invite an inquiry until their pieces are added.
  */
-export function CollectionPage({ collection, covered, onClose }: CollectionPageProps) {
+export function CollectionPage({ collection, grows, covered, onClose }: CollectionPageProps) {
   const present = useIsPresent();
   const reduced = useReducedMotion();
   const panel = useRef<HTMLDivElement>(null);
@@ -178,13 +187,13 @@ export function CollectionPage({ collection, covered, onClose }: CollectionPageP
 
         <div className="order-first mx-auto w-full max-w-[25rem] lg:order-none lg:mx-0 lg:h-[min(calc(100svh-11rem),52rem)] lg:w-auto lg:max-w-none lg:justify-self-end">
           {/*
-            The card's photograph arrives here and returns from here. Card and page frame it at the same 5:7,
-            so it only grows on the way, never stretches. It arrives as the card's own image, already loaded,
-            and the larger copy fades in over it once it has loaded.
+            Opened from its card, the card's photograph arrives here and returns from here. Card and page frame
+            it at the same 5:7, so it only grows on the way, never stretches. It arrives as the card's own image,
+            already loaded, and the larger copy fades in over it once it has loaded. Opened any other way, the
+            card may be out of sight, so the photograph rises in with the page instead of flying from it.
           */}
           <motion.div
-            layoutId={coverId(collection.id)}
-            transition={TIMING.layout}
+            {...(grows ? { layoutId: coverId(collection.id), transition: TIMING.layout } : { variants: photo })}
             className="relative aspect-[5/7] w-full overflow-hidden bg-ink/40 shadow-float lg:h-full lg:w-auto"
             style={{ borderRadius: 6 }}
           >

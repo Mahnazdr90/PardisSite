@@ -4,13 +4,17 @@ import { useScrollTo } from '@/components/layout/SmoothScroll';
 import { ArrowLeftIcon, PauseIcon, PlayIcon } from '@/components/ui/icons';
 import { MaskedText } from '@/components/ui/MaskedText';
 import { cn } from '@/lib/cn';
+import { useCollectionNav } from '@/state/CollectionNav';
 import { usePieceNav } from '@/state/PieceNav';
 
 /**
  * The atelier film: a pencil sketch becomes a wax model, then the finished
  * piece. 20 seconds, 16:9, looped. The poster is its first frame.
  */
-const FILM = { src: '/media/atelier-film.mp4', poster: '/media/atelier-film-poster.webp' };
+const FILM = {
+  src: `${import.meta.env.BASE_URL}media/atelier-film.mp4`,
+  poster: `${import.meta.env.BASE_URL}media/atelier-film-poster.webp`,
+};
 
 /** Seconds spent fading to dark before the loop point and back up after it, so the jump back to the sketch is not a hard cut. */
 const DIP_OUT = 0.8;
@@ -90,14 +94,15 @@ interface Film {
 }
 
 /**
- * Plays the film while most of it is on screen and no piece page covers it.
- * It starts on its own unless the visitor prefers reduced motion; the button
- * overrides either way.
+ * Plays the film while most of it is on screen and no piece or collection
+ * page covers it. It starts on its own unless the visitor prefers reduced
+ * motion; the button overrides either way.
  */
 function useFilm(frame: RefObject<HTMLElement | null>): Film {
   const video = useRef<HTMLVideoElement>(null);
   const reduced = useReducedMotion();
-  const nav = usePieceNav();
+  const pieces = usePieceNav();
+  const collections = useCollectionNav();
   const onScreen = useInView(frame, { amount: 0.35 });
   /** The visitor's own choice from the button. Until they make one, the default applies. */
   const [choice, setChoice] = useState<'play' | 'pause' | null>(null);
@@ -108,7 +113,7 @@ function useFilm(frame: RefObject<HTMLElement | null>): Film {
   const wrapped = useRef(false);
 
   const wanted = choice ? choice === 'play' : !reduced;
-  const run = wanted && onScreen && nav.activeId === null;
+  const run = wanted && onScreen && pieces.activeId === null && collections.activeId === null;
 
   useEffect(() => {
     const element = video.current;

@@ -46,6 +46,7 @@ function Storefront() {
     origin: 'grid',
     pose: null,
   });
+  const [opened, setOpened] = useState<{ id: string | null; fromCard: boolean }>({ id: null, fromCard: false });
   const [searching, setSearching] = useState(false);
 
   const collection = findCollection(collectionId);
@@ -70,7 +71,14 @@ function Storefront() {
   );
 
   const collectionNav = useMemo<CollectionNav>(
-    () => ({ activeId: openCollectionId, open: navigate.openCollection, close: navigate.close }),
+    () => ({
+      activeId: openCollectionId,
+      open(id, fromCard = false) {
+        setOpened({ id, fromCard });
+        navigate.openCollection(id);
+      },
+      close: navigate.close,
+    }),
     [openCollectionId],
   );
 
@@ -108,6 +116,7 @@ function Storefront() {
               <CollectionPage
                 key={collection.id}
                 collection={collection}
+                grows={opened.id === collection.id && opened.fromCard}
                 covered={Boolean(product)}
                 onClose={navigate.close}
               />

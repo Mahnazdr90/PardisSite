@@ -135,7 +135,7 @@ export function specsOf(product: Product, selection: Selection): SpecSection[] {
       id: 'care',
       title: 'ساخت و نگهداری',
       rows: [
-        { label: 'ساخت', value: `پس از سفارش، در کارگاه ما در لیون؛ آماده در ${product.leadTime}` },
+        { label: 'ساخت', value: `پس از سفارش، در کارگاه ما؛ آماده در ${product.leadTime}` },
         { label: 'ارسال', value: 'با پیک بیمه‌شده، تحویل با امضا' },
         { label: 'نگهداری', value: care.care },
         { label: 'خدمات', value: care.service },

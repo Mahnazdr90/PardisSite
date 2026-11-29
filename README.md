@@ -24,6 +24,23 @@ start the dev server with that copy. The site opens at http://127.0.0.1:5173.
 Other scripts: `npm run build` (type-check and production bundle),
 `npm run preview` (serve the bundle), `npm run typecheck`.
 
+## Presenting it
+
+- **From this computer, without internet:** double-click `present.cmd`. It
+  builds the finished site and opens it at http://127.0.0.1:4173. Close its
+  window to stop it. Use this rather than `dev.cmd` in front of people: it
+  loads faster and never shows developer error messages.
+- **As a link:** `pardis-site.zip` holds the finished site, about 14 MB, most
+  of it the atelier film. Unzip it on any web host so that `index.html` sits at
+  the top of the site's folder; a subfolder works too, because every path in
+  it is relative. There is no server or database, and links such as
+  `#/collection/rings` work without any special host settings.
+- **Unlisted:** `index.html` asks search engines not to list the site
+  (`<meta name="robots" content="noindex, nofollow">`). Remove that line when
+  the site launches for real.
+- **After changes,** build again (`present.cmd` or `npm run build`) and zip the
+  contents of `dist/`, not the folder itself. The zip is kept out of git.
+
 ## The homepage, top to bottom
 
 Each band follows the design, in its order:
@@ -33,7 +50,10 @@ Each band follows the design, in its order:
    fills with crimson. The design's FA / EN switch is left out until there is
    an English version.
 2. **Hero** (`hero/HeroSection`): "در امتدادِ درخشش" on crimson, the
-   photograph fading in from the end side.
+   photograph fading in from the end side. The line above the headline names
+   the collection the photograph shows (`HERO_COLLECTION` in
+   `src/data/collections.ts`, now گردنبند), and "مشاهده مجموعه" opens that
+   collection's page. Change it along with the photograph.
 3. **Statement** (`sections/StatementSection`): "میراث هنر پارسی، بازآفریده برای امروز."
 4. **Collections** (`sections/CollectionsCarousel`): seven tall cards, one per
    collection, in a row that snaps each card to the middle; the middle one is
@@ -47,8 +67,9 @@ Each band follows the design, in its order:
 9. **Footer** (`layout/Footer`).
 
 A collection opens over the page at `#/collection/<id>`
-(`collection/CollectionPage`). The card's photograph grows into the page on
-crimson velvet, beside the collection's name. Rings, necklaces, earrings and
+(`collection/CollectionPage`). Opened from its card, the card's photograph
+grows into the page on crimson velvet, beside the collection's name; opened
+from the hero or a shared link, the photograph rises in with the page. Rings, necklaces, earrings and
 bracelets list the 3D catalogue's pieces of that kind, and a piece opened there
 lies over the collection (`#/collection/rings/piece/solene`); closing it goes
 back to the collection. Tiaras, sets and belts have no pieces in the catalogue
@@ -195,10 +216,11 @@ unavailable the pictures fall back to line art.
   smooth scrolling, tilt and layout animation are switched off and the film
   waits to be played; state changes still cross-fade.
 
-Apart from the company's name, logo and the design's wording, the pieces,
-prices, stones, piece descriptions and the contact email are sample data. The
-piece pages still mention the concept store's Lyon atelier, and the hallmark
-drawing still shows the old maker's initials, MA.
+Apart from the company's name, logo, collection photographs and the design's
+wording, the 3D pieces, their prices (in US dollars), stones, descriptions,
+lead times and the contact email are sample data. The stamp drawing on piece
+pages shows only the gold's fineness; the company's own maker's mark can be
+added beside it once supplied.
 
 To change the company's name or email, edit `src/data/brand.ts`; the header,
 footer, piece pages and inquiry links all read it. The page title and

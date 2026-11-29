@@ -4,7 +4,11 @@ import heroImage from '@/assets/placeholders/hero.jpg';
 import { useScrollTo } from '@/components/layout/SmoothScroll';
 import { ArrowDownIcon, ArrowLeftIcon } from '@/components/ui/icons';
 import { MaskedText } from '@/components/ui/MaskedText';
+import { findCollection, HERO_COLLECTION } from '@/data/collections';
+import { useCollectionNav } from '@/state/CollectionNav';
 import { EASE, TIMING } from '@/theme/motion';
+
+const featured = findCollection(HERO_COLLECTION);
 
 const enter = (delay: number) => ({
   initial: { opacity: 0, y: 16 },
@@ -20,13 +24,23 @@ const enter = (delay: number) => ({
  *
  * The photograph is a placeholder: a still from the atelier film, standing in
  * until the design's own hero photograph arrives (src/assets/placeholders).
+ * The line above the headline names the collection it shows
+ * (HERO_COLLECTION), and "مشاهده مجموعه" opens that collection's page.
  */
 export function HeroSection() {
   const scrollTo = useScrollTo();
+  const collections = useCollectionNav();
 
   const go = (selector: string) => (event: MouseEvent) => {
     event.preventDefault();
     scrollTo(selector);
+  };
+
+  const openFeatured = (event: MouseEvent<HTMLAnchorElement>) => {
+    // A click that asks for a new tab or window keeps the link's own behaviour.
+    if (!featured || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    collections.open(featured.id);
   };
 
   return (
@@ -49,9 +63,11 @@ export function HeroSection() {
 
       <div className="relative mx-auto w-full max-w-[1440px] px-6 pt-32 pb-24 md:px-12 md:pb-20 lg:px-24">
         <div className="max-w-[30rem]">
-          <motion.p {...enter(0.25)} className="text-[1.0625rem] text-petal/70 md:text-[1.25rem]">
-            مجموعه آبشار
-          </motion.p>
+          {featured && (
+            <motion.p {...enter(0.25)} className="text-[1.0625rem] text-petal/70 md:text-[1.25rem]">
+              مجموعهٔ {featured.name}
+            </motion.p>
+          )}
           <MaskedText
             as="h1"
             id="hero-title"
@@ -66,8 +82,8 @@ export function HeroSection() {
           </motion.p>
           <motion.a
             {...enter(0.95)}
-            href="#collections"
-            onClick={go('#collections')}
+            href={featured ? `#/collection/${featured.id}` : '#collections'}
+            onClick={featured ? openFeatured : go('#collections')}
             className="group mt-10 inline-flex items-center gap-3 text-[1.0625rem] font-medium md:mt-14"
           >
             <span className="link-underline">مشاهده مجموعه</span>
