@@ -5,6 +5,7 @@ import { useScrollTo } from '@/components/layout/SmoothScroll';
 import { ArrowDownIcon, ArrowLeftIcon } from '@/components/ui/icons';
 import { MaskedText } from '@/components/ui/MaskedText';
 import { findCollection, HERO_COLLECTION } from '@/data/collections';
+import { collectionHref } from '@/lib/route';
 import { useCollectionNav } from '@/state/CollectionNav';
 import { EASE, TIMING } from '@/theme/motion';
 
@@ -56,7 +57,7 @@ export function HeroSection() {
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 1.6, ease: EASE }}
       >
-        <img src={heroImage} alt="" className="size-full object-cover" />
+        <img src={heroImage.src} alt="" className="size-full object-cover" />
         <div className="absolute inset-0 hidden from-crimson via-crimson/45 via-25% to-transparent to-60% md:block ltr:bg-linear-to-r rtl:bg-linear-to-l" />
         <div className="absolute inset-0 bg-linear-to-t from-crimson via-crimson/75 via-45% to-crimson/10 md:hidden" />
       </motion.div>
@@ -82,7 +83,7 @@ export function HeroSection() {
           </motion.p>
           <motion.a
             {...enter(0.95)}
-            href={featured ? `#/collection/${featured.id}` : '#collections'}
+            href={featured ? collectionHref(featured.id) : '#collections'}
             onClick={featured ? openFeatured : go('#collections')}
             className="group mt-10 inline-flex items-center gap-3 text-[1.0625rem] font-medium md:mt-14"
           >

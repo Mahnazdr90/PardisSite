@@ -4,6 +4,7 @@ import { ArrowLeftIcon, ChevronLeftIcon } from '@/components/ui/icons';
 import { COLLECTIONS, FEATURED_COLLECTION, type Collection } from '@/data/collections';
 import { cn } from '@/lib/cn';
 import { clamp } from '@/lib/hooks';
+import { collectionHref } from '@/lib/route';
 import { coverId, useCollectionNav } from '@/state/CollectionNav';
 import { SPRING, TIMING } from '@/theme/motion';
 
@@ -97,7 +98,7 @@ export function CollectionsCarousel() {
           return (
             <li key={collection.id} className="w-(--card) shrink-0 snap-center">
               <motion.a
-                href={`#/collection/${collection.id}`}
+                href={collectionHref(collection.id)}
                 onClick={(event) => open(event, collection)}
                 onPointerEnter={() => prefetch(collection)}
                 onFocus={() => prefetch(collection)}

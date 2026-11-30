@@ -4,6 +4,7 @@ import { useScrollTo } from '@/components/layout/SmoothScroll';
 import { ArrowLeftIcon, PauseIcon, PlayIcon } from '@/components/ui/icons';
 import { MaskedText } from '@/components/ui/MaskedText';
 import { cn } from '@/lib/cn';
+import { BASE_PATH } from '@/lib/route';
 import { useCollectionNav } from '@/state/CollectionNav';
 import { usePieceNav } from '@/state/PieceNav';
 
@@ -12,8 +13,8 @@ import { usePieceNav } from '@/state/PieceNav';
  * piece. 20 seconds, 16:9, looped. The poster is its first frame.
  */
 const FILM = {
-  src: `${import.meta.env.BASE_URL}media/atelier-film.mp4`,
-  poster: `${import.meta.env.BASE_URL}media/atelier-film-poster.webp`,
+  src: `${BASE_PATH}/media/atelier-film.mp4`,
+  poster: `${BASE_PATH}/media/atelier-film-poster.webp`,
 };
 
 /** Seconds spent fading to dark before the loop point and back up after it, so the jump back to the sketch is not a hard cut. */

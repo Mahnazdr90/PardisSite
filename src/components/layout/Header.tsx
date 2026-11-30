@@ -63,7 +63,7 @@ export function Header({ onSearch }: HeaderProps) {
         )}
       >
         <a href="#top" onClick={go('#top')} aria-label={BRAND.name} className="rounded-lg">
-          <img src={logoLight} alt="" width={400} height={317} className="h-11 w-auto md:h-14" />
+          <img src={logoLight.src} alt="" width={400} height={317} className="h-11 w-auto md:h-14" />
         </a>
 
         <nav aria-label="بخش‌ها" className="absolute left-1/2 hidden -translate-x-1/2 gap-9 text-[0.9375rem] md:flex lg:gap-12">

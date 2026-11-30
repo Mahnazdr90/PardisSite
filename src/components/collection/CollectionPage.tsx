@@ -130,7 +130,7 @@ export function CollectionPage({ collection, grows, covered, onClose }: Collecti
             بازگشت
           </button>
           <img
-            src={logoLight}
+            src={logoLight.src}
             alt=""
             width={400}
             height={317}

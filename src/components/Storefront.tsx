@@ -1,5 +1,7 @@
+'use client';
+
 import { AnimatePresence, MotionConfig } from 'motion/react';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { CollectionPage } from '@/components/collection/CollectionPage';
 import { NewArrivalsSection } from '@/components/collection/NewArrivalsSection';
 import { HeroSection } from '@/components/hero/HeroSection';
@@ -16,18 +18,25 @@ import { StorySection } from '@/components/sections/StorySection';
 import { findCollection } from '@/data/collections';
 import { findProduct } from '@/data/products';
 import { navigate, useRoute } from '@/lib/route';
+import { collectionTitle, fullTitle } from '@/lib/titles';
 import { CollectionNavContext, type CollectionNav } from '@/state/CollectionNav';
 import { PieceNavContext, type Origin, type PieceNav } from '@/state/PieceNav';
 import { ShopProvider, useShop } from '@/state/ShopProvider';
 import type { Pose } from '@/studio/types';
 import { TIMING } from '@/theme/motion';
 
-export default function App() {
+/**
+ * The whole site, rendered by the root layout on every page. The address
+ * decides which pages lie open over the homepage, so moving between them never
+ * rebuilds what is underneath. Each address is also built ahead of time with
+ * its pages already open, for visitors and search engines arriving on it.
+ */
+export function Storefront() {
   return (
     // "user" hands the reduced-motion decision to the operating system setting.
     <MotionConfig reducedMotion="user" transition={TIMING.enter}>
       <ShopProvider>
-        <Storefront />
+        <Pages />
       </ShopProvider>
     </MotionConfig>
   );
@@ -38,7 +47,7 @@ export default function App() {
  * pages and search open over it; a piece opened from a collection opens over
  * the collection's page.
  */
-function Storefront() {
+function Pages() {
   const { collectionId, productId } = useRoute();
   const { notice } = useShop();
   const [entry, setEntry] = useState<{ id: string | null; origin: Origin; pose: Pose | null }>({
@@ -81,6 +90,11 @@ function Storefront() {
     }),
     [openCollectionId],
   );
+
+  // Pages built ahead of time carry their own titles; pages opened in place update the tab to match.
+  useEffect(() => {
+    document.title = fullTitle(product?.name ?? (collection ? collectionTitle(collection) : undefined));
+  }, [collection, product]);
 
   const openSearch = useCallback(() => setSearching(true), []);
   const closeSearch = useCallback(() => setSearching(false), []);

@@ -13,7 +13,7 @@ export function StorySection() {
     <div id="story">
       <section aria-labelledby="standard-title" className="on-dark grid bg-crimson text-petal md:grid-cols-2">
         <div className="relative min-h-[17rem] md:min-h-[32rem]">
-          <img src={standardImage} alt="" loading="lazy" className="absolute inset-0 size-full object-cover" />
+          <img src={standardImage.src} alt="" loading="lazy" className="absolute inset-0 size-full object-cover" />
         </div>
         <div className="flex flex-col justify-center px-6 py-14 md:px-14 md:py-20 lg:px-20">
           <MaskedText
@@ -32,7 +32,7 @@ export function StorySection() {
         <div className="relative min-h-[15rem] md:min-h-[26rem]">
           {/* The photograph melts into the cream toward the words: downward on phones, sideways from tablets up. */}
           <img
-            src={heritageImage}
+            src={heritageImage.src}
             alt=""
             loading="lazy"
             className="absolute inset-0 size-full object-cover [mask-image:linear-gradient(to_bottom,black_55%,transparent)] md:ltr:[mask-image:linear-gradient(to_left,transparent,black_40%)] md:rtl:[mask-image:linear-gradient(to_right,transparent,black_40%)]"

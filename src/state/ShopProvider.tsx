@@ -5,8 +5,9 @@ import type { Category, Product } from '@/data/types';
 /**
  * What a visitor builds up while browsing: the pieces they have saved, the
  * catalogue's filter, and whether the catalogue shows every piece or only the
- * newest. Saved pieces persist in localStorage. There is no bag: the site
- * presents pieces and leads to an inquiry rather than a checkout.
+ * newest. Saved pieces persist in the visitor's own browser (localStorage).
+ * There is no bag: the site presents pieces and leads to an inquiry rather
+ * than a checkout.
  */
 
 const STORAGE_KEY = 'maison-aurele:v1';
@@ -22,6 +23,14 @@ function restore(): string[] {
     return Array.isArray(data.saved) ? data.saved.filter((id): id is string => typeof id === 'string' && !!findProduct(id)) : [];
   } catch {
     return [];
+  }
+}
+
+function persist(savedIds: string[]) {
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ saved: savedIds }));
+  } catch {
+    // Private browsing or a full quota: saved pieces simply will not outlive the tab.
   }
 }
 
@@ -43,25 +52,25 @@ interface Shop {
 const ShopContext = createContext<Shop | null>(null);
 
 export function ShopProvider({ children }: { children: ReactNode }) {
-  const [savedIds, setSavedIds] = useState<string[]>(restore);
+  const [savedIds, setSavedIds] = useState<string[]>([]);
   const [filter, setFilter] = useState<Filter>('all');
   const [showAll, setShowAll] = useState(false);
   const [notice, setNotice] = useState('');
 
-  useEffect(() => {
-    try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ saved: savedIds }));
-    } catch {
-      // Private browsing or a full quota: saved pieces simply will not outlive the tab.
-    }
-  }, [savedIds]);
+  // Read once the page is running: pages are built ahead of time without the visitor's
+  // storage, and the first render has to match that built page.
+  useEffect(() => setSavedIds(restore()), []);
 
   const saved = useMemo(() => new Set(savedIds), [savedIds]);
 
   const toggleSaved = useCallback(
     (product: Product) => {
       const has = saved.has(product.id);
-      setSavedIds((current) => (has ? current.filter((id) => id !== product.id) : [...current, product.id]));
+      setSavedIds((current) => {
+        const next = has ? current.filter((id) => id !== product.id) : [...current, product.id];
+        persist(next);
+        return next;
+      });
       setNotice(has ? `${product.name} از پسندیده‌ها برداشته شد.` : `${product.name} به پسندیده‌ها افزوده شد.`);
     },
     [saved],

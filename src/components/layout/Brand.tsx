@@ -15,7 +15,7 @@ interface BrandProps {
 export function Brand({ className }: BrandProps) {
   return (
     <span className={cn('flex items-center gap-2.5 md:gap-3', className)}>
-      <img src={logo} alt="" width={256} height={256} decoding="async" className="size-11 shrink-0 md:size-14" />
+      <img src={logo.src} alt="" width={256} height={256} decoding="async" className="size-11 shrink-0 md:size-14" />
       <span className="font-display text-[1.25rem] leading-none font-medium whitespace-nowrap md:text-[1.375rem]">
         {BRAND.name}
       </span>

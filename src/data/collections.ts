@@ -15,7 +15,7 @@ import tiarasLarge from '@/assets/collections/tiaras-large.jpg';
 import type { Category } from './types';
 
 export interface Collection {
-  /** Names the collection's page in the address: #/collection/rings. */
+  /** Names the collection's page in the address: /collections/rings/. */
   id: string;
   name: string;
   /** The cover photograph at card size, 640 pixels wide. */
@@ -39,38 +39,38 @@ export const COLLECTIONS: Collection[] = [
   {
     id: 'rings',
     name: 'انگشتر',
-    image: rings,
-    imageLarge: ringsLarge,
+    image: rings.src,
+    imageLarge: ringsLarge.src,
     alt: 'سه انگشتر طلای مشبک در کف دست',
     category: 'rings',
   },
   {
     id: 'tiaras',
     name: 'تاج',
-    image: tiaras,
-    imageLarge: tiarasLarge,
+    image: tiaras.src,
+    imageLarge: tiarasLarge.src,
     alt: 'تاجی طلایی با گل‌های مشبک بر موهای یک بانو',
   },
   {
     id: 'bracelets',
     name: 'دستبند',
-    image: bracelets,
-    imageLarge: braceletsLarge,
+    image: bracelets.src,
+    imageLarge: braceletsLarge.src,
     alt: 'دستبند پهن و مشبک طلا بر مچ، روی شالی زرشکی',
     category: 'bracelets',
   },
   {
     id: 'sets',
     name: 'سرویس',
-    image: sets,
-    imageLarge: setsLarge,
+    image: sets.src,
+    imageLarge: setsLarge.src,
     alt: 'گردنبند و گوشوارهٔ طلای مشبک با آویزهای ریز',
   },
   {
     id: 'belts',
     name: 'کمربند',
-    image: belts,
-    imageLarge: beltsLarge,
+    image: belts.src,
+    imageLarge: beltsLarge.src,
     alt: 'کمربند و گردنبند بلند طلا با مدال‌های گرد، روی پیراهنی مشکی',
     // The photograph is square; the belt and the long necklace sit right of its middle.
     focus: '58% 50%',
@@ -78,16 +78,16 @@ export const COLLECTIONS: Collection[] = [
   {
     id: 'necklaces',
     name: 'گردنبند',
-    image: necklaces,
-    imageLarge: necklacesLarge,
+    image: necklaces.src,
+    imageLarge: necklacesLarge.src,
     alt: 'گردنبند بزرگ طلا با گل‌های برجسته، میان دو دست',
     category: 'necklaces',
   },
   {
     id: 'earrings',
     name: 'گوشواره',
-    image: earrings,
-    imageLarge: earringsLarge,
+    image: earrings.src,
+    imageLarge: earringsLarge.src,
     alt: 'گوشوارهٔ آویز طلای مشبک',
     category: 'earrings',
   },

@@ -23,7 +23,7 @@ export function Footer() {
           ))}
         </nav>
         <a href="#top" onClick={go('#top')} className="rounded-lg">
-          <img src={logoLight} alt={BRAND.name} width={400} height={317} loading="lazy" className="h-16 w-auto md:h-20" />
+          <img src={logoLight.src} alt={BRAND.name} width={400} height={317} loading="lazy" className="h-16 w-auto md:h-20" />
         </a>
       </div>
     </footer>

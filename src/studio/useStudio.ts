@@ -33,12 +33,3 @@ export function useStudio(): Studio | null | undefined {
   }, []);
   return current;
 }
-
-if (import.meta.hot) {
-  // Free the GPU context when this module is replaced during development.
-  import.meta.hot.dispose(() => {
-    studio?.dispose();
-    studio = undefined;
-    loading = null;
-  });
-}

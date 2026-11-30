@@ -5,6 +5,7 @@ import { EyeIcon } from '@/components/ui/icons';
 import { pictureLabel, shotFor } from '@/data/shop';
 import type { Product, Tint } from '@/data/types';
 import { cn } from '@/lib/cn';
+import { pieceHref } from '@/lib/route';
 import { tileId, usePieceNav, visualId, type Origin } from '@/state/PieceNav';
 import { ProductVisual } from '@/studio/ProductVisual';
 import { EASE, TIMING } from '@/theme/motion';
@@ -78,11 +79,17 @@ export function ProductCard({ product, index, origin = 'grid', className, ref }:
 
         <h3 className="mt-3 text-center text-[1rem] font-semibold text-crimson md:mt-4 md:text-[1.0625rem]">{product.name}</h3>
 
-        <button
-          type="button"
-          onClick={() => nav.open(product.id, origin)}
+        {/* A real link, so search engines find every piece's page and it can open in a new tab. */}
+        <a
+          href={pieceHref(product.id)}
+          onClick={(event) => {
+            // A click that asks for a new tab or window keeps the link's own behaviour.
+            if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
+            nav.open(product.id, origin);
+          }}
           aria-label={`دیدن ${product.name}`}
-          aria-current={nav.activeId === product.id ? 'true' : undefined}
+          aria-current={nav.activeId === product.id ? 'page' : undefined}
           className="absolute inset-0 z-10 rounded-md"
         />
         <FavoriteButton product={product} className="absolute end-1 top-1 z-20" />

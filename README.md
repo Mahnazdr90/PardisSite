@@ -6,9 +6,11 @@ catalogue of pieces rendered live in 3D. There is no bag or checkout: each
 piece page ends in an inquiry by email. (The project folder still carries its
 working name, `maison-aurele`.)
 
-Built with React 19, Tailwind CSS 4, Motion (the library formerly published as
-Framer Motion), Lenis, and a small three.js "studio" that renders every piece
-live instead of loading product photos.
+Built with Next.js 16 (App Router), React 19, Tailwind CSS 4, Motion (the
+library formerly published as Framer Motion), Lenis, and a small three.js
+"studio" that renders every piece live instead of loading product photos. Every
+page is built ahead of time into plain files, so the site needs no server or
+database; see "Hosting" for when that would change.
 
 ## Run it
 
@@ -19,27 +21,44 @@ npm run dev
 
 On this machine Node.js is not installed system-wide; a portable copy lives in
 `E:\Claude\.tools\node`. Double-click `dev.cmd`, or run it from a terminal, to
-start the dev server with that copy. The site opens at http://127.0.0.1:5173.
+start the development server with that copy. The site opens at
+http://127.0.0.1:3000.
 
-Other scripts: `npm run build` (type-check and production bundle),
-`npm run preview` (serve the bundle), `npm run typecheck`.
+Other scripts: `npm run build` (the finished site, in `out/`), `npm run serve`
+(serves `out/` at http://127.0.0.1:4173), `npm run typecheck`.
 
 ## Presenting it
 
 - **From this computer, without internet:** double-click `present.cmd`. It
   builds the finished site and opens it at http://127.0.0.1:4173. Close its
   window to stop it. Use this rather than `dev.cmd` in front of people: it
-  loads faster and never shows developer error messages.
-- **As a link:** `pardis-site.zip` holds the finished site, about 14 MB, most
-  of it the atelier film. Unzip it on any web host so that `index.html` sits at
-  the top of the site's folder; a subfolder works too, because every path in
-  it is relative. There is no server or database, and links such as
-  `#/collection/rings` work without any special host settings.
-- **Unlisted:** `index.html` asks search engines not to list the site
-  (`<meta name="robots" content="noindex, nofollow">`). Remove that line when
-  the site launches for real.
-- **After changes,** build again (`present.cmd` or `npm run build`) and zip the
-  contents of `dist/`, not the folder itself. The zip is kept out of git.
+  loads faster and never shows developer messages.
+- **As a link:** build (`present.cmd` or `npm run build`), then upload the
+  contents of `out/`, not the folder itself, to the web host, so that
+  `index.html` sits at the top of the site's folder. A zip of those contents is
+  the easiest way to upload; zips are kept out of git.
+
+## Hosting
+
+The finished site is a folder of plain files: each page is a folder with its
+own `index.html` (`out/collections/rings/index.html`, and so on), which any web
+host serves without special settings. Three settings are read when building;
+set them in the terminal before `npm run build`, for example in PowerShell:
+
+```powershell
+$env:BASE_PATH = "/preview"; $env:SITE_URL = "https://example.com/preview"; npm run build
+```
+
+| Setting | What it does |
+|---|---|
+| `BASE_PATH` | The subfolder the site will live in, such as `/preview` for example.com/preview/. Leave it unset when the site sits at the top of its address. A build only works in the folder it was built for. |
+| `SITE_URL` | The site's full address, subfolder included. With it, every page names its own address for search engines, link previews show the collection photographs, and `sitemap.xml` lists every page. Without it those are left out. |
+| `ALLOW_INDEXING` | `true` once the site launches. Until then every page asks search engines not to list it. |
+
+The site uses no server features today. When it needs them (an inquiry form
+that sends email, an admin panel for products, or prices kept in a database),
+remove `output: 'export'` from `next.config.ts` and run it on a host that runs
+Node.js, with `next start`.
 
 ## The homepage, top to bottom
 
@@ -66,18 +85,19 @@ Each band follows the design, in its order:
 8. **Contact** (`sections/ContactSection`): "آغاز یک همکاری ماندگار" on crimson velvet.
 9. **Footer** (`layout/Footer`).
 
-A collection opens over the page at `#/collection/<id>`
+A collection opens over the homepage at `/collections/<id>/`
 (`collection/CollectionPage`). Opened from its card, the card's photograph
 grows into the page on crimson velvet, beside the collection's name; opened
-from the hero or a shared link, the photograph rises in with the page. Rings, necklaces, earrings and
-bracelets list the 3D catalogue's pieces of that kind, and a piece opened there
-lies over the collection (`#/collection/rings/piece/solene`); closing it goes
-back to the collection. Tiaras, sets and belts have no pieces in the catalogue
-yet, so their pages invite an inquiry by email instead.
+from the hero or a shared link, the photograph rises in with the page. Rings,
+necklaces, earrings and bracelets list the 3D catalogue's pieces of that kind,
+and a piece opened there lies over the collection
+(`/collections/rings/pieces/solene/`); closing it goes back to the collection.
+Tiaras, sets and belts have no pieces in the catalogue yet, so their pages
+invite an inquiry by email instead.
 
-A piece opens over the page at `#/piece/<id>` (`product/ProductDetail`): the
-3D stage, options, price, specs, a heart, and "استعلام این قطعه", an email to
-the company with the piece and chosen options in the subject line. Search
+A piece opens over the homepage at `/pieces/<id>/` (`product/ProductDetail`):
+the 3D stage, options, price, specs, a heart, and "استعلام این قطعه", an email
+to the company with the piece and chosen options in the subject line. Search
 (`layout/SearchDialog`) finds pieces by name, stone, metal or kind.
 
 ## Collection photographs
@@ -90,7 +110,7 @@ copies of each in `src/assets/collections/`:
 | File | Used for |
 |---|---|
 | `<id>.jpg`, 640 px wide | The card on the homepage, and the picture that flies into the collection's page. |
-| `<id>-large.jpg`, up to 1280 px wide | The collection's page; it fades in over the card copy once loaded. |
+| `<id>-large.jpg`, up to 1280 px wide | The collection's page, where it fades in over the card copy once loaded, and its link preview. |
 
 The ids are `rings` (انگشتر), `tiaras` (تاج), `bracelets` (دستبند), `sets`
 (سرویس), `belts` (کمربند), `necklaces` (گردنبند) and `earrings` (گوشواره).
@@ -100,9 +120,10 @@ converted to sRGB so the gold keeps its colour in every browser.
 Cards and pages show each photograph at 5:7, trimming its sides. Where the
 subject is off centre, `focus` in `src/data/collections.ts` moves the crop (the
 square belt photograph is shifted toward the belt). That file also holds each
-collection's name, the description read out to screen readers, the order of the
-row, and which kind of catalogue piece belongs to it. To change a photograph,
-replace both copies under the same names.
+collection's name, the description read out to screen readers (also used for
+its page's description), the order of the row, and which kind of catalogue
+piece belongs to it. To change a photograph, replace both copies under the same
+names.
 
 ## Placeholder pictures
 
@@ -125,6 +146,9 @@ brand/                  pardis-logo.png: the company's logo as supplied (1181×1
 design/                 homepage-reference.webp: the homepage design the site follows
 public/media/           atelier-film.mp4 and atelier-film-poster.webp (its first frame)
 src/
+  app/                  Next.js pages: layout.tsx (the page shell, fonts, settings for every page), page.tsx (home),
+                        collections/[id], collections/[id]/pieces/[pieceId], pieces/[id] (each builds its pages and
+                        describes them to search engines), sitemap.ts, robots.ts, icon.svg
   assets/               The logo in ink (piece pages) and in light cream without its box (header, footer, collection
                         pages); collections/ (the collection photographs); placeholders/
   styles/index.css      ThemeTokens: palette, type roles, radii, shadows, easing (Tailwind @theme)
@@ -133,9 +157,11 @@ src/
                         that price and describe a piece
   state/                ShopProvider (saved pieces, filter, whether every piece shows), PieceNav and CollectionNav
                         (open/close a piece or a collection)
-  lib/                  Hash router, small hooks, class-name helper, locale (Persian digits, direction)
+  lib/                  route.ts (page addresses), metadata.ts and titles.ts (what pages tell search engines and
+                        the browser tab), small hooks, class-name helper, locale (Persian digits, direction)
   studio/               The renderer: light tent, metals, stones, the twelve models, <ProductVisual>
   components/
+    Storefront.tsx      The whole site: the homepage, with collection and piece pages opening over it
     hero/               HeroSection
     sections/           StatementSection, CollectionsCarousel, ArtSection, StorySection, ContactSection
     collection/         NewArrivalsSection, FilterPills, ProductCard, CollectionPage
@@ -165,7 +191,8 @@ sketch of a gold collar necklace becomes a wax model, then the finished piece
 
 - It plays muted and on a loop once most of it is on screen, with a short fade
   to dark at the loop point so the jump back to the sketch is not a hard cut.
-- It pauses while it is scrolled out of view or covered by a piece page.
+- It pauses while it is scrolled out of view or covered by a collection or
+  piece page.
 - The round button in its corner pauses and plays it; its ring shows progress.
 - With reduce motion turned on, or where the browser refuses to autoplay (an
   iPhone in Low Power Mode, for one), the poster stays up until the visitor
@@ -190,9 +217,9 @@ unavailable the pictures fall back to line art.
 
 ## Persian and right to left
 
-- **Direction.** `index.html` sets `lang="fa" dir="rtl"`. Layout uses logical
-  utilities (`ps-*`, `me-*`, `start-*`, `end-*`, `text-start`), so it mirrors
-  on its own. The few things that move sideways read `TOWARD_END` from
+- **Direction.** `src/app/layout.tsx` sets `lang="fa" dir="rtl"`. Layout uses
+  logical utilities (`ps-*`, `me-*`, `start-*`, `end-*`, `text-start`), so it
+  mirrors on its own. The few things that move sideways read `TOWARD_END` from
   `src/lib/locale.ts`: a drag toward the right brings on the next view of a
   piece, and in the option pills the left arrow key moves to the next choice.
   Directional arrows flip with `rtl:` and `ltr:` variants; play and pause keep
@@ -203,18 +230,29 @@ unavailable the pictures fall back to line art.
 
 ## Behaviour worth knowing
 
-- **Routing.** Collections open at `#/collection/<id>` and pieces at
-  `#/piece/<id>`, or `#/collection/<id>/piece/<id>` when opened from a
-  collection, so each has a shareable link. The browser's Back button closes
-  the page on top; so do "بازگشت" and Escape. A page reached by a link closes
-  to the page beneath it rather than leaving the site (`src/lib/route.ts`).
+- **Pages and addresses.** Collections open at `/collections/<id>/` and
+  pieces at `/pieces/<id>/`, or `/collections/<id>/pieces/<id>/` when opened
+  from a collection. Each address is also built ahead of time as a page of its
+  own, with its own title and description, so it can be shared and found by
+  search engines. Inside the site, opening a page changes the address with the
+  browser's own history instead of loading a new page, so the homepage stays
+  where it was underneath and a photograph can fly from its card into the page
+  and back (`src/lib/route.ts`). The browser's Back button closes the page on
+  top; so do "بازگشت" and Escape. A page reached by a link closes to the page
+  beneath it rather than leaving the site.
 - **Swipe rows.** The collections row and the new-pieces row on phones
   deliberately have no `layoutScroll`: with it, a picture flying back from a
   collection's or a piece's page aims for the card's unswiped position.
-- **Persistence.** Saved pieces are kept in `localStorage`.
+- **Persistence.** Saved pieces are kept in the visitor's browser
+  (`localStorage`) and read once the page has started, since the pages are
+  built without them.
 - **Reduced motion.** With the operating system's reduce-motion setting on,
   smooth scrolling, tilt and layout animation are switched off and the film
   waits to be played; state changes still cross-fade.
+- **TypeScript.** The project uses TypeScript 6: Next.js checks types during
+  `npm run build` through the TypeScript interface that version 7 no longer
+  offers. `npm run typecheck` holds the site's own code to stricter rules
+  (`tsconfig.check.json`) than the files Next.js generates for itself.
 
 Apart from the company's name, logo, collection photographs and the design's
 wording, the 3D pieces, their prices (in US dollars), stones, descriptions,
@@ -223,5 +261,5 @@ pages shows only the gold's fineness; the company's own maker's mark can be
 added beside it once supplied.
 
 To change the company's name or email, edit `src/data/brand.ts`; the header,
-footer, piece pages and inquiry links all read it. The page title and
-description in `index.html` are written out separately.
+footer, piece pages and inquiry links all read it. Page titles and
+descriptions are written in `src/lib/titles.ts` and `src/lib/metadata.ts`.
