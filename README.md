@@ -8,9 +8,10 @@ working name, `maison-aurele`.)
 
 Built with Next.js 16 (App Router), React 19, Tailwind CSS 4, Motion (the
 library formerly published as Framer Motion), Lenis, and a small three.js
-"studio" that renders every piece live instead of loading product photos. Every
-page is built ahead of time into plain files, so the site needs no server or
-database; see "Hosting" for when that would change.
+"studio" that renders every piece live instead of loading product photos. The
+storefront pages are built ahead of time; the user panel (sign-in,
+registration with referral codes, and accounts at three levels) runs on the
+Node.js server, with its data in a SQLite file.
 
 ## Run it
 
@@ -24,50 +25,116 @@ On this machine Node.js is not installed system-wide; a portable copy lives in
 start the development server with that copy. The site opens at
 http://127.0.0.1:3000.
 
-Other scripts: `npm run build` (the finished site, in `out/`), `npm run serve`
-(serves `out/` at http://127.0.0.1:4173), `npm run typecheck`.
+Before the user panel can be used, make the first administrator: double-click
+`create-admin.cmd` (or `npm run create-admin`) and answer its questions.
+
+Other scripts: `npm run build` (the finished site), `npm run start` (runs it at
+http://127.0.0.1:4173), `npm run typecheck`, `npm run create-admin`,
+`npm run backup`.
 
 ## Presenting it
 
 - **From this computer, without internet:** double-click `present.cmd`. It
-  builds the finished site and opens it at http://127.0.0.1:4173. Close its
-  window to stop it. Use this rather than `dev.cmd` in front of people: it
-  loads faster and never shows developer messages.
-- **As a link:** build (`present.cmd` or `npm run build`), then upload the
-  contents of `out/`, not the folder itself, to the web host, so that
-  `index.html` sits at the top of the site's folder. A zip of those contents is
-  the easiest way to upload; zips are kept out of git.
+  builds the finished site and runs it at http://127.0.0.1:4173, user panel
+  included. Close its window to stop it. Use this rather than `dev.cmd` in
+  front of people: it loads faster and never shows developer messages.
+- **As a link:** the site now needs a host that runs Node.js (see "Hosting").
 
 ## Hosting
 
-The finished site is a folder of plain files: each page is a folder with its
-own `index.html` (`out/collections/rings/index.html`, and so on), which any web
-host serves without special settings. Three settings are read when building;
-set them in the terminal before `npm run build`, for example in PowerShell:
+The site runs on Node.js 24 or later: `npm ci`, `npm run build`, then
+`npm run start` (or `next start` with the host's own address and port), kept
+running by the host. It needs:
 
-```powershell
-$env:BASE_PATH = "/preview"; $env:SITE_URL = "https://example.com/preview"; npm run build
-```
+- **HTTPS.** Passwords and sign-in cookies must only travel encrypted; the
+  sign-in cookie is marked secure whenever the site is reached over HTTPS.
+- **A folder that survives updates** for `data/pardis.db`, the user database,
+  and regular copies of it elsewhere (`npm run backup`).
+- **The first administrator,** made once on the server with
+  `npm run create-admin` (it asks, or reads `ADMIN_NAME`, `ADMIN_MOBILE` and
+  `ADMIN_PASSWORD`).
 
-| Setting | What it does |
-|---|---|
-| `BASE_PATH` | The subfolder the site will live in, such as `/preview` for example.com/preview/. Leave it unset when the site sits at the top of its address. A build only works in the folder it was built for. |
-| `SITE_URL` | The site's full address, subfolder included. With it, every page names its own address for search engines, link previews show the collection photographs, and `sitemap.xml` lists every page. Without it those are left out. |
-| `ALLOW_INDEXING` | `true` once the site launches. Until then every page asks search engines not to list it. |
+Settings, read from the environment:
 
-The site uses no server features today. When it needs them (an inquiry form
-that sends email, an admin panel for products, or prices kept in a database),
-remove `output: 'export'` from `next.config.ts` and run it on a host that runs
-Node.js, with `next start`.
+| Setting | When | What it does |
+|---|---|---|
+| `BASE_PATH` | building | The subfolder the site will live in, such as `/preview` for example.com/preview/. Leave it unset when the site sits at the top of its address. A build only works in the folder it was built for. |
+| `SITE_URL` | building | The site's full address, subfolder included. With it, every page names its own address for search engines, link previews show the collection photographs, and `sitemap.xml` lists every page. Without it those are left out. |
+| `ALLOW_INDEXING` | building | `true` once the site launches. Until then every page asks search engines not to list it. The account pages are never listed. |
+| `DATABASE_PATH` | running | Where the user database lives, if not `data/pardis.db` in the folder the site was started from. |
+| `SMS_GATEWAY_URL` | running | HTTPS endpoint that accepts the JSON request described below. |
+| `SMS_GATEWAY_TOKEN` | running | Bearer token for the SMS gateway. Keep it on the server, never in client code. |
+| `SMS_SENDER_ID` | running | Optional sender ID passed to the gateway. |
+
+For example, in PowerShell: `$env:SITE_URL = "https://example.com"; npm run build`.
+
+## The user panel
+
+Accounts come at three levels:
+
+| Level | How they join | What they see |
+|---|---|---|
+| مدیر (administrator) | `create-admin.cmd` for the first one; afterwards any administrator adds them | Everything: every account, searchable and filterable by level and by wholesale client. They add accounts at any level, edit them, set new passwords, turn accounts off and on, give a wholesale client a new code, and move a sub-client to another wholesale client. |
+| مشتری عمده (wholesale client) | An administrator adds them; they get a six-character referral code at once | Their code, a registration link that carries it (`/register/?code=…`), and the sub-clients who registered with it. Nothing of anyone else's. |
+| زیرمجموعه (sub-client) | They register themselves at `/register/` with a wholesale client's code; the form shows whose code it is as they type it | Their own details, and the wholesale client they belong to. |
+
+Everyone signs in at `/login/` with their mobile number and password, and edits
+their own details and password at `/panel/profile/`; a mobile number is changed
+by an administrator. The person icon in the site's header leads to the panel.
+At `/forgot-password/`, an active account can receive a short-lived one-time
+code by SMS and set a new password. The configured gateway receives a `POST`
+with a bearer token and JSON fields `to`, `message`, and, when configured,
+`sender`; it must use HTTPS and return a successful HTTP status. Configure a
+gateway adapter that supports this contract before enabling password recovery.
+In development only, when no gateway is configured, the reset code is shown in
+a browser notification (or on the page if notifications are unavailable).
+
+Wholesale clients and sub-clients can browse and search the photo catalogue at
+`/panel/orders/`, add products to a persistent cart with quantities and
+per-product notes, then submit the cart for administrator review. Administrators
+review pending orders at the same panel path. Approval updates the order status
+and stores a message in the customer's panel; when the customer has granted
+browser notification permission and has the panel open, the approval also
+appears as a browser notification. The cart and order catalogue currently do
+not show prices.
+
+Pages: `src/app/(account)` (sign-in, registration, and the panel's pages) and
+`src/components/account`. Data and rules: `src/server` — `core/` holds the
+database, accounts, passwords and text cleaning (using only Node.js itself, so
+the scripts share it), `actions/` the forms' server actions, `session.ts`
+signing in.
+
+How it is kept safe:
+
+- **Passwords** are stored only as scrypt hashes with their own salt.
+- **Sign-in** is a random token in a cookie that page scripts cannot read; the
+  database keeps only its hash. Sessions last 30 days; changing a password, or
+  an administrator setting one or turning the account off, signs the account
+  out everywhere else.
+- **Repeated attempts** are slowed down: five wrong passwords for a number
+  pause it for fifteen minutes, and one address can try only so many sign-ins,
+  registrations and referral codes per hour.
+- **Every server action** checks again who is signed in and at what level;
+  hiding a button is never the only protection.
+- Mobile numbers, codes and passwords typed with Persian digits count the same
+  as Latin ones; Arabic ي and ك are stored as Persian ی and ک.
+
+**Data and backups.** Everything lives in one SQLite file, `data/pardis.db`,
+which is kept out of git. `backup.cmd` (or `npm run backup`) writes a copy to
+`backups/` named by date and time, safely even while the site runs. To
+restore, stop the site and put a copy in place of `data/pardis.db`, removing
+`pardis.db-wal` and `pardis.db-shm` beside it. Changes to the tables go in
+`MIGRATIONS` in `src/server/core/database.ts`, appended, never edited, and
+apply on the next start.
 
 ## The homepage, top to bottom
 
 Each band follows the design, in its order:
 
 1. **Header** (`layout/Header`): an outlined bar over the hero with the light
-   logo, the four sections, search and saved pieces. Once the page moves it
-   fills with crimson. The design's FA / EN switch is left out until there is
-   an English version.
+   logo, the four sections, search, saved pieces and the user panel. Once the
+   page moves it fills with crimson. The design's FA / EN switch is left out
+   until there is an English version.
 2. **Hero** (`hero/HeroSection`): "در امتدادِ درخشش" on crimson, the
    photograph fading in from the end side. The line above the headline names
    the collection the photograph shows (`HERO_COLLECTION` in
@@ -145,10 +212,16 @@ to change. The velvet behind the contact band is drawn in CSS (`velvet` in
 brand/                  pardis-logo.png: the company's logo as supplied (1181×1181, transparent), kept as the source
 design/                 homepage-reference.webp: the homepage design the site follows
 public/media/           atelier-film.mp4 and atelier-film-poster.webp (its first frame)
+scripts/                create-admin.ts and backup.ts (Node.js runs them directly; create-admin.cmd and backup.cmd
+                        start them on this computer)
+data/                   pardis.db, the user database (made on first use; never in git)
 src/
-  app/                  Next.js pages: layout.tsx (the page shell, fonts, settings for every page), page.tsx (home),
-                        collections/[id], collections/[id]/pieces/[pieceId], pieces/[id] (each builds its pages and
-                        describes them to search engines), sitemap.ts, robots.ts, icon.svg
+  app/                  Next.js pages. layout.tsx: the document every page shares (fonts, settings).
+                        (site)/: the storefront, whose layout draws it, and page.tsx (home), collections/[id],
+                        collections/[id]/pieces/[pieceId], pieces/[id], each describing itself to search engines.
+                        (account)/: login, register and panel/ (the user panel's pages). sitemap.ts, robots.ts, icon.svg
+  server/               The user panel's server side: core/ (database, accounts, passwords, text cleaning),
+                        actions/ (what the forms send), session.ts (who is signed in), validate.ts
   assets/               The logo in ink (piece pages) and in light cream without its box (header, footer, collection
                         pages); collections/ (the collection photographs); placeholders/
   styles/index.css      ThemeTokens: palette, type roles, radii, shadows, easing (Tailwind @theme)
@@ -158,7 +231,8 @@ src/
   state/                ShopProvider (saved pieces, filter, whether every piece shows), PieceNav and CollectionNav
                         (open/close a piece or a collection)
   lib/                  route.ts (page addresses), metadata.ts and titles.ts (what pages tell search engines and
-                        the browser tab), small hooks, class-name helper, locale (Persian digits, direction)
+                        the browser tab), forms.ts (what a form's action answers), small hooks, class-name helper,
+                        locale (Persian digits and dates, direction)
   studio/               The renderer: light tent, metals, stones, the twelve models, <ProductVisual>
   components/
     Storefront.tsx      The whole site: the homepage, with collection and piece pages opening over it
@@ -167,6 +241,8 @@ src/
     collection/         NewArrivalsSection, FilterPills, ProductCard, CollectionPage
     product/            ProductDetail (the page), ProductStage, OptionSelector, SpecAccordion, InquiryLink
     layout/             Header, SearchDialog, Brand (logo and name), Footer, SmoothScroll
+    account/            The user panel: sign-in and registration forms, account forms, the users table, each level's
+                        first page, the panel's bar, and shared pieces (ui.tsx)
     ui/                 MaskedText, RollingNumber, FavoriteButton, Hallmark, icons
 ```
 
@@ -251,8 +327,11 @@ unavailable the pictures fall back to line art.
   waits to be played; state changes still cross-fade.
 - **TypeScript.** The project uses TypeScript 6: Next.js checks types during
   `npm run build` through the TypeScript interface that version 7 no longer
-  offers. `npm run typecheck` holds the site's own code to stricter rules
-  (`tsconfig.check.json`) than the files Next.js generates for itself.
+  offers. `npm run typecheck` holds the site's own code and scripts to stricter
+  rules (`tsconfig.check.json`) than the files Next.js generates for itself.
+  The scripts run as TypeScript in Node.js directly, which only strips types;
+  that is why `src/server/core` imports its neighbours with `.ts` endings and
+  avoids TypeScript-only syntax such as constructor parameter properties.
 
 Apart from the company's name, logo, collection photographs and the design's
 wording, the 3D pieces, their prices (in US dollars), stones, descriptions,

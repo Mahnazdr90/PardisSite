@@ -1,11 +1,11 @@
 {
-  // "npm run typecheck": the site's own code, held to stricter rules than the files Next.js
-  // generates for itself (which declare things they never use).
+  // "npm run typecheck": the site's own code and scripts, held to stricter rules than the files
+  // Next.js generates for itself (which declare things they never use).
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "incremental": false,
     "noUnusedLocals": true,
     "noUnusedParameters": true
   },
-  "include": ["next-env.d.ts", "src", "next.config.ts"]
+  "include": ["next-env.d.ts", "src", "scripts", "next.config.ts"]
 }

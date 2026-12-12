@@ -90,3 +90,11 @@ export const TurnIcon = (props: IconProps) => (
     <path d="M10.8 13.8L8.5 16.2l2.6 2.1" />
   </Icon>
 );
+
+/** A person: the account. */
+export const UserIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <circle cx="12" cy="8.2" r="3.7" />
+    <path d="M4.8 20c.9-3.6 3.7-5.6 7.2-5.6s6.3 2 7.2 5.6" />
+  </Icon>
+);

@@ -1,42 +1,19 @@
-import { motion, useMotionValueEvent, useScroll } from 'motion/react';
+import { useMotionValueEvent, useScroll } from 'motion/react';
 import { useState, type MouseEvent } from 'react';
 import logoLight from '@/assets/pardis-logo-light.png';
 import { useScrollTo } from '@/components/layout/SmoothScroll';
-import { HeartIcon, SearchIcon } from '@/components/ui/icons';
+import { UserIcon } from '@/components/ui/icons';
 import { BRAND, SECTIONS } from '@/data/brand';
 import { cn } from '@/lib/cn';
-import { formatNumber } from '@/lib/locale';
-import { useShop } from '@/state/ShopProvider';
-import { SPRING } from '@/theme/motion';
-
-function Count({ value }: { value: number }) {
-  return (
-    <motion.span
-      key={value}
-      aria-hidden
-      initial={{ scale: 0.4 }}
-      animate={{ scale: 1 }}
-      transition={SPRING.pop}
-      className="grid h-[1.125rem] min-w-[1.125rem] place-items-center rounded-full bg-petal px-1 text-[0.6875rem] leading-none font-bold text-crimson tabular-nums"
-    >
-      {formatNumber(value)}
-    </motion.span>
-  );
-}
-
-interface HeaderProps {
-  onSearch(): void;
-}
+import { BASE_PATH } from '@/lib/route';
 
 /**
  * The design's header: a thin outlined bar floating over the hero, with the
- * logo at the start, the four sections in the middle, and search at the end.
+ * logo at the start, the sections in the middle, and the account at the end.
  * Once the page moves, the bar fills with crimson so it stays readable over
- * the cream bands. The heart (saved pieces) stands where the design shows a
- * language switch; the site is Persian only for now.
+ * the cream bands.
  */
-export function Header({ onSearch }: HeaderProps) {
-  const { saved, setFilter, setShowAll } = useShop();
+export function Header() {
   const scrollTo = useScrollTo();
   const { scrollY } = useScroll();
   const [raised, setRaised] = useState(false);
@@ -46,12 +23,6 @@ export function Header({ onSearch }: HeaderProps) {
   const go = (selector: string) => (event: MouseEvent) => {
     event.preventDefault();
     scrollTo(selector);
-  };
-
-  const showSaved = () => {
-    setFilter('saved');
-    setShowAll(true);
-    scrollTo('#new');
   };
 
   return (
@@ -75,24 +46,14 @@ export function Header({ onSearch }: HeaderProps) {
         </nav>
 
         <div className="flex items-center">
-          <button
-            type="button"
-            onClick={onSearch}
-            aria-label="جستجو در قطعه‌ها"
+          {/* The user panel. Signed out, it opens the sign-in page. */}
+          <a
+            href={`${BASE_PATH}/panel/`}
+            aria-label="حساب کاربری"
             className="grid size-11 place-items-center rounded-full transition-colors duration-300 hover:bg-petal/10"
           >
-            <SearchIcon />
-          </button>
-          <span aria-hidden className="mx-1 h-6 w-px bg-petal/35" />
-          <button
-            type="button"
-            onClick={showSaved}
-            aria-label={`نمایش پسندیده‌ها (${formatNumber(saved.size)})`}
-            className="flex h-11 items-center gap-1.5 rounded-full px-3 transition-colors duration-300 hover:bg-petal/10"
-          >
-            <HeartIcon />
-            {saved.size > 0 && <Count value={saved.size} />}
-          </button>
+            <UserIcon />
+          </a>
         </div>
       </div>
     </header>

@@ -23,6 +23,14 @@ export function formatNumber(value: number, fractionDigits = 0): string {
 /** The current year in the Persian (Solar Hijri) calendar, in Persian digits. */
 export const currentYear = () => new Intl.DateTimeFormat(LOCALE, { year: 'numeric' }).format(new Date());
 
+const dates = new Intl.DateTimeFormat(LOCALE, { dateStyle: 'medium' });
+
+/** An ISO date as Persians read it, in the Solar Hijri calendar: "۹ آذر ۱۴۰۵". */
+export const formatDate = (iso: string) => dates.format(new Date(iso));
+
+/** Digits written in Persian, everything else kept: "09121234567" → "۰۹۱۲۱۲۳۴۵۶۷". */
+export const persianDigits = (text: string) => text.replace(/\d/g, (digit) => '۰۱۲۳۴۵۶۷۸۹'[Number(digit)]);
+
 /**
  * True when the page runs right to left (set by `dir` on <html>). Layout follows
  * `dir` on its own through logical properties; this is for the few motions that

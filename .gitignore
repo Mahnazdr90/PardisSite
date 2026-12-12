@@ -7,3 +7,6 @@ dist
 out
 next-env.d.ts
 *.tsbuildinfo
+# The user database: personal data, never committed.
+/data/
+backups/

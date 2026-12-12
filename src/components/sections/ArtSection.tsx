@@ -6,7 +6,6 @@ import { MaskedText } from '@/components/ui/MaskedText';
 import { cn } from '@/lib/cn';
 import { BASE_PATH } from '@/lib/route';
 import { useCollectionNav } from '@/state/CollectionNav';
-import { usePieceNav } from '@/state/PieceNav';
 
 /**
  * The atelier film: a pencil sketch becomes a wax model, then the finished
@@ -95,14 +94,13 @@ interface Film {
 }
 
 /**
- * Plays the film while most of it is on screen and no piece or collection
- * page covers it. It starts on its own unless the visitor prefers reduced
+ * Plays the film while most of it is on screen and no collection page
+ * covers it. It starts on its own unless the visitor prefers reduced
  * motion; the button overrides either way.
  */
 function useFilm(frame: RefObject<HTMLElement | null>): Film {
   const video = useRef<HTMLVideoElement>(null);
   const reduced = useReducedMotion();
-  const pieces = usePieceNav();
   const collections = useCollectionNav();
   const onScreen = useInView(frame, { amount: 0.35 });
   /** The visitor's own choice from the button. Until they make one, the default applies. */
@@ -114,7 +112,7 @@ function useFilm(frame: RefObject<HTMLElement | null>): Film {
   const wrapped = useRef(false);
 
   const wanted = choice ? choice === 'play' : !reduced;
-  const run = wanted && onScreen && pieces.activeId === null && collections.activeId === null;
+  const run = wanted && onScreen && collections.activeId === null;
 
   useEffect(() => {
     const element = video.current;

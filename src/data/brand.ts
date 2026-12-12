@@ -6,10 +6,10 @@ export const BRAND = {
   email: 'atelier@maison-aurele.example',
 };
 
-/** The homepage's four sections, in the design's order, for the header and footer. */
+/** The homepage's sections, in the design's order, for the header and footer. */
 export const SECTIONS = [
   { href: '#collections', label: 'مجموعه‌ها' },
-  { href: '#new', label: 'تازه‌های پردیس' },
+  { href: '#featured', label: 'محصولات برگزیده' },
   { href: '#story', label: 'روایت پردیس' },
   { href: '#contact', label: 'ارتباط با ما' },
 ];

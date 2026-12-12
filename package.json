@@ -7,8 +7,10 @@
   "scripts": {
     "dev": "next dev -H 127.0.0.1 -p 3000",
     "build": "next build",
-    "serve": "serve out -l tcp://127.0.0.1:4173 --no-clipboard",
-    "typecheck": "tsc --noEmit -p tsconfig.check.json"
+    "start": "next start -H 127.0.0.1 -p 4173",
+    "typecheck": "tsc --noEmit -p tsconfig.check.json",
+    "create-admin": "node scripts/create-admin.ts",
+    "backup": "node scripts/backup.ts"
   },
   "dependencies": {
     "@fontsource-variable/vazirmatn": "^5.3.0",
@@ -17,6 +19,7 @@
     "next": "^16.4.6",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "server-only": "^0.0.1",
     "three": "^0.187.0"
   },
   "devDependencies": {
@@ -25,7 +28,6 @@
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@types/three": "^0.187.0",
-    "serve": "^14.2.8",
     "tailwindcss": "^4.3.5",
     "typescript": "^6.0.3"
   }

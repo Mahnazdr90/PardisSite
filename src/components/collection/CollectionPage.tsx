@@ -1,11 +1,12 @@
 import { motion, useIsPresent, useReducedMotion, type Variants } from 'motion/react';
 import { useMemo, useRef, useState, type UIEvent } from 'react';
 import logoLight from '@/assets/pardis-logo-light.png';
-import { ProductCard } from '@/components/collection/ProductCard';
+import { PhotoProductsGrid } from '@/components/collection/PhotoProductsGrid';
+import { PhotoProductSubcollections } from '@/components/collection/PhotoProductSubcollections';
 import { ArrowDownIcon, ArrowLeftIcon } from '@/components/ui/icons';
 import { contactLink } from '@/data/brand';
 import type { Collection } from '@/data/collections';
-import { PRODUCTS } from '@/data/products';
+import { PHOTO_PRODUCTS, type PhotoProduct } from '@/data/photo-products';
 import { cn } from '@/lib/cn';
 import { useEscape, useOverlayFocus } from '@/lib/hooks';
 import { formatNumber } from '@/lib/locale';
@@ -16,8 +17,6 @@ interface CollectionPageProps {
   collection: Collection;
   /** True when opened from the collection's card: the card's photograph grows into the page and returns to it. */
   grows: boolean;
-  /** True while a piece's page is open over this one. */
-  covered: boolean;
   onClose(): void;
 }
 
@@ -61,11 +60,11 @@ const sheet: Variants = {
 /**
  * CollectionPage: one collection, opened over the storefront. Opened from its
  * card, the card's photograph grows into the page while the crimson velvet
- * fades in behind it; Back (or Escape) sends it home. Collections that the 3D
- * catalogue covers list its pieces below, and each opens its own page over
- * this one. The others invite an inquiry until their pieces are added.
+ * fades in behind it; Back (or Escape) sends it home. Collections with
+ * photographic samples list them below; bracelet samples open through their
+ * three subcollections.
  */
-export function CollectionPage({ collection, grows, covered, onClose }: CollectionPageProps) {
+export function CollectionPage({ collection, grows, onClose }: CollectionPageProps) {
   const present = useIsPresent();
   const reduced = useReducedMotion();
   const panel = useRef<HTMLDivElement>(null);
@@ -75,14 +74,26 @@ export function CollectionPage({ collection, grows, covered, onClose }: Collecti
   /** True once the page-size photograph has loaded over the card-size one it arrived as. */
   const [sharp, setSharp] = useState(false);
 
-  const pieces = useMemo(
-    () => (collection.category ? PRODUCTS.filter((product) => product.category === collection.category) : []),
-    [collection.category],
+  const photoProducts = useMemo(
+    () => PHOTO_PRODUCTS.filter((product) => product.collectionId === collection.id),
+    [collection.id],
   );
+  const subcollections = useMemo(() => {
+    const groups = new Map<string, PhotoProduct[]>();
+    for (const product of photoProducts) {
+      if (!product.subcategory) continue;
+      const group = groups.get(product.subcategory) ?? [];
+      group.push(product);
+      groups.set(product.subcategory, group);
+    }
+    return [...groups].map(([name, products]) => ({ name, products }));
+  }, [photoProducts]);
+  const [selectedSubcollection, setSelectedSubcollection] = useState<string | null>(null);
+  const selectedGroup = subcollections.find((group) => group.name === selectedSubcollection) ?? null;
+  const productCount = photoProducts.length;
 
   useOverlayFocus(panel, true);
-  // While a piece's page is open on top, Escape belongs to that page.
-  useEscape(onClose, present && !covered);
+  useEscape(onClose, present);
 
   const showPieces = () => {
     const target = list.current;
@@ -90,15 +101,13 @@ export function CollectionPage({ collection, grows, covered, onClose }: Collecti
   };
 
   return (
-    // No `layoutScroll` here, as on a piece's page: the photograph and the card it came from must
-    // be measured in the same coordinates.
+    // No `layoutScroll` here: the photograph and the card it came from must be measured together.
     <motion.div
       ref={panel}
       role="dialog"
       aria-modal="true"
       aria-labelledby="collection-title"
       tabIndex={-1}
-      inert={covered}
       data-lenis-prevent
       onScroll={(event: UIEvent<HTMLDivElement>) => setRaised(event.currentTarget.scrollTop > 8)}
       className={cn(
@@ -151,21 +160,21 @@ export function CollectionPage({ collection, grows, covered, onClose }: Collecti
           </h1>
 
           <motion.p variants={rise} className="mt-4 max-w-[30rem] text-[1.125rem] text-petal/85 md:text-[1.25rem]">
-            {pieces.length > 0
-              ? `${formatNumber(pieces.length)} قطعه در این مجموعه`
+            {productCount > 0
+              ? formatNumber(productCount) + ' محصول در این مجموعه'
               : 'قطعه‌های این مجموعه به‌زودی این‌جا می‌آیند. برای دیدن و سفارش، با ما در تماس باشید.'}
           </motion.p>
 
           <motion.span variants={rise} aria-hidden className="mt-8 block h-px w-full max-w-[26rem] bg-petal/55" />
 
           <motion.div variants={rise} className="mt-8">
-            {pieces.length > 0 ? (
+            {productCount > 0 ? (
               <button
                 type="button"
                 onClick={showPieces}
                 className="group inline-flex h-14 items-center gap-3 rounded-full bg-petal px-7 text-[0.9375rem] font-semibold text-crimson transition-colors duration-300 hover:bg-parchment"
               >
-                دیدن قطعه‌ها
+                دیدن محصولات
                 <ArrowDownIcon width={18} height={18} className="transition-transform duration-500 ease-lux group-hover:translate-y-0.5" />
               </button>
             ) : (
@@ -219,22 +228,45 @@ export function CollectionPage({ collection, grows, covered, onClose }: Collecti
         </div>
       </section>
 
-      {pieces.length > 0 && (
+      {productCount > 0 && (
         <motion.section
           ref={list}
           variants={sheet}
-          aria-labelledby="collection-pieces-title"
+          aria-labelledby="collection-products-title"
           className="relative bg-parchment text-crimson"
         >
           <div className="mx-auto max-w-[1440px] px-5 py-16 md:px-12 md:py-20 lg:px-24">
-            <h2 id="collection-pieces-title" className="type-section">
-              قطعه‌های این مجموعه
+            <h2 id="collection-products-title" className="type-section">
+              محصولات این مجموعه
             </h2>
-            <ul className="mt-7 grid grid-cols-2 gap-x-3 gap-y-8 md:mt-9 md:grid-cols-4 md:gap-5">
-              {pieces.map((product, index) => (
-                <ProductCard key={product.id} product={product} index={index} origin="collection" />
-              ))}
-            </ul>
+            {subcollections.length > 0 && selectedSubcollection === null ? (
+              <div className="mt-8">
+                <h3 className="text-[1.125rem] font-semibold">زیرمجموعه‌های {collection.name}</h3>
+                <div className="mt-6">
+                  <PhotoProductSubcollections groups={subcollections} onSelect={setSelectedSubcollection} />
+                </div>
+              </div>
+            ) : (
+              <div className="mt-8">
+                {selectedGroup && (
+                  <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+                    <h3 className="text-[1.125rem] font-semibold">نمونه‌های {selectedGroup.name}</h3>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedSubcollection(null)}
+                      className="inline-flex h-11 items-center gap-2 rounded-full border border-crimson/25 px-5 text-[0.875rem] font-medium transition-colors duration-300 hover:bg-crimson hover:text-petal"
+                    >
+                      <ArrowLeftIcon width={16} height={16} className="rtl:-scale-x-100" />
+                      بازگشت به زیرمجموعه‌ها
+                    </button>
+                  </div>
+                )}
+                {!selectedGroup && <h3 className="text-[1.125rem] font-semibold">نمونه محصولات</h3>}
+                <div className={selectedGroup ? '' : 'mt-6'}>
+                  <PhotoProductsGrid products={selectedGroup?.products ?? photoProducts} />
+                </div>
+              </div>
+            )}
           </div>
         </motion.section>
       )}

@@ -4,7 +4,6 @@ import '@/styles/index.css';
 
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
-import { Storefront } from '@/components/Storefront';
 import { siteMetadata } from '@/lib/metadata';
 
 export const metadata: Metadata = siteMetadata;
@@ -19,17 +18,14 @@ export const viewport: Viewport = {
 };
 
 /**
- * Every page renders the same storefront; the address decides which pages lie
- * open over the homepage (see src/lib/route.ts). The pages themselves only
- * describe themselves to search engines and link previews.
+ * The document every page shares: language, direction, fonts and styles. The
+ * storefront pages, (site), and the account pages, (account), each bring their
+ * own layout inside it.
  */
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="fa" dir="rtl">
-      <body>
-        <Storefront />
-        {children}
-      </body>
+      <body>{children}</body>
     </html>
   );
 }
