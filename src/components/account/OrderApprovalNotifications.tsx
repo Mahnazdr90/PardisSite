@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
 
 interface MessageResponse {
   messages: Array<{ id: number; orderId: number; body: string }>;
@@ -10,6 +11,7 @@ interface MessageResponse {
 type PermissionState = NotificationPermission | 'unsupported';
 
 export function OrderApprovalNotifications({ initialLatestId }: { initialLatestId: number }) {
+  const router = useRouter();
   const lastId = useRef(initialLatestId);
   const [permission, setPermission] = useState<PermissionState>('default');
   const [liveMessage, setLiveMessage] = useState('');
@@ -37,6 +39,7 @@ export function OrderApprovalNotifications({ initialLatestId }: { initialLatestI
             });
           }
         }
+        router.refresh();
       } catch {
         // The in-panel message remains available if browser notifications or polling are unavailable.
       }
@@ -47,7 +50,7 @@ export function OrderApprovalNotifications({ initialLatestId }: { initialLatestI
       active = false;
       window.clearInterval(timer);
     };
-  }, [permission]);
+  }, [permission, router]);
 
   async function enableNotifications() {
     if (!('Notification' in window)) {
@@ -68,7 +71,7 @@ export function OrderApprovalNotifications({ initialLatestId }: { initialLatestI
     <aside className="mx-auto w-full max-w-[1200px] space-y-2 px-5 pt-3 md:px-8" aria-live="polite">
       {permission === 'default' && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-white px-4 py-3 text-[0.875rem]">
-          <span>برای دریافت اعلان تأیید سفارش، اعلان مرورگر را فعال کنید.</span>
+          <span>برای دریافت اعلان تغییر وضعیت سفارش، اعلان مرورگر را فعال کنید.</span>
           <button type="button" onClick={enableNotifications} className="rounded-full border border-line-strong px-4 py-2 font-medium text-crimson hover:bg-ivory">
             فعال‌سازی اعلان مرورگر
           </button>

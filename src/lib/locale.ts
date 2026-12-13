@@ -24,9 +24,17 @@ export function formatNumber(value: number, fractionDigits = 0): string {
 export const currentYear = () => new Intl.DateTimeFormat(LOCALE, { year: 'numeric' }).format(new Date());
 
 const dates = new Intl.DateTimeFormat(LOCALE, { dateStyle: 'medium' });
+const dateTimes = new Intl.DateTimeFormat(LOCALE, {
+  dateStyle: 'medium',
+  timeStyle: 'short',
+  timeZone: 'Asia/Tehran',
+});
 
 /** An ISO date as Persians read it, in the Solar Hijri calendar: "۹ آذر ۱۴۰۵". */
 export const formatDate = (iso: string) => dates.format(new Date(iso));
+
+/** An ISO timestamp as Persians read it, with Tehran local time. */
+export const formatDateTime = (iso: string) => dateTimes.format(new Date(iso));
 
 /** Digits written in Persian, everything else kept: "09121234567" → "۰۹۱۲۱۲۳۴۵۶۷". */
 export const persianDigits = (text: string) => text.replace(/\d/g, (digit) => '۰۱۲۳۴۵۶۷۸۹'[Number(digit)]);

@@ -6,13 +6,14 @@ import type { PhotoProduct } from '@/data/photo-products';
 import { COLLECTIONS } from '@/data/collections';
 import { Card, FormMessage, inputClass, secondaryButton, textareaClass } from '@/components/account/ui';
 import { SubmitButton } from '@/components/account/SubmitButton';
+import { OrderTimeline } from '@/components/account/OrderTimeline';
 import { EMPTY_FORM } from '@/lib/forms';
 import { formatDate, formatNumber } from '@/lib/locale';
 import { BASE_PATH } from '@/lib/route';
 import { updateCart } from '@/server/actions/cart';
-import { placeOrder } from '@/server/actions/orders';
+import { placeOrder, startOrderRevisionAction } from '@/server/actions/orders';
 import type { CartItem } from '@/server/core/cart';
-import type { Order, UserMessage } from '@/server/core/orders';
+import { ORDER_STATUS_LABELS, type Order, type UserMessage } from '@/server/core/orders';
 
 const PAGE_SIZE = 24;
 
@@ -32,14 +33,17 @@ export function OrderShop({
   initialCart,
   orders,
   messages,
+  revisionOrderId,
 }: {
   products: readonly PhotoProduct[];
   initialCart: CartItem[];
   orders: Order[];
   messages: UserMessage[];
+  revisionOrderId: number | null;
 }) {
   const [state, action] = useActionState(updateCart, EMPTY_FORM);
   const [placeState, placeAction] = useActionState(placeOrder, EMPTY_FORM);
+  const [revisionState, revisionAction] = useActionState(startOrderRevisionAction, EMPTY_FORM);
   const [search, setSearch] = useState('');
   const [collectionId, setCollectionId] = useState('');
   const [page, setPage] = useState(1);
@@ -75,6 +79,7 @@ export function OrderShop({
 
       <FormMessage error={state.error} notice={state.notice} />
       <FormMessage error={placeState.error} notice={placeState.notice} />
+      <FormMessage error={revisionState.error} notice={revisionState.notice} />
 
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.7fr)_minmax(19rem,0.8fr)]">
         <section className="min-w-0 space-y-4" aria-label="فهرست محصولات">
@@ -146,8 +151,13 @@ export function OrderShop({
           )}
         </section>
 
-        <section className="min-w-0" aria-label="سبد خرید">
+        <section id="order-cart" className="min-w-0" aria-label="سبد خرید">
           <Card title={`سبد خرید (${formatNumber(quantityInCart)})`} description="برای دیدن یا ویرایش جزئیات هر کالا، روی ردیف آن بزنید.">
+            {revisionOrderId !== null && (
+              <p className="mb-4 rounded-xl border border-bronze/30 bg-bronze/10 px-4 py-3 text-[0.875rem] text-ink">
+                در حال اصلاح سفارش شمارهٔ {formatNumber(revisionOrderId)} هستید. با ثبت، نسخهٔ اصلاح‌شده برای بررسی مدیر فرستاده و سفارش قبلی بسته می‌شود.
+              </p>
+            )}
             {initialCart.length === 0 ? (
               <p className="rounded-xl bg-white px-4 py-5 text-center text-[0.9375rem] text-taupe">سبد خرید شما هنوز خالی است.</p>
             ) : (
@@ -194,9 +204,13 @@ export function OrderShop({
           {initialCart.length > 0 && (
             <div className="mt-4 space-y-2">
               <form action={placeAction}>
-                <SubmitButton pending="در حال ثبت سفارش…" className="w-full">ثبت سفارش برای بررسی مدیر</SubmitButton>
+                <SubmitButton pending="در حال ثبت سفارش…" className="w-full">
+                  {revisionOrderId !== null ? 'ثبت نسخهٔ اصلاح‌شده برای بررسی مجدد' : 'ثبت سفارش برای بررسی مدیر'}
+                </SubmitButton>
               </form>
-              <p className="text-center text-[0.8125rem] text-taupe">با ثبت سفارش، کالاها به فهرست سفارش‌های در انتظار بررسی منتقل می‌شوند.</p>
+              <p className="text-center text-[0.8125rem] text-taupe">
+                {revisionOrderId !== null ? 'با ثبت، سفارش اصلاح‌شده در فهرست مدیر قرار می‌گیرد.' : 'با ثبت سفارش، کالاها به فهرست سفارش‌های در انتظار بررسی منتقل می‌شوند.'}
+              </p>
             </div>
           )}
         </section>
@@ -216,12 +230,14 @@ export function OrderShop({
                 <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-4 gap-y-2 p-4 focus-visible:outline-2 focus-visible:outline-crimson md:p-5">
                   <span className="font-semibold text-crimson">سفارش #{formatNumber(order.id)}</span>
                   <span className="text-[0.875rem] text-taupe">{formatDate(order.createdAt)}</span>
-                  <span className="ms-auto rounded-full px-3 py-1 text-[0.8125rem] font-medium">
-                    {order.status === 'approved' ? (
-                      <span className="text-ink">✓ تأیید شده توسط مدیر</span>
-                    ) : (
-                      <span className="text-bronze">در انتظار بررسی مدیر</span>
-                    )}
+                  <span className={`ms-auto rounded-full px-3 py-1 text-[0.8125rem] font-medium ${
+                    order.status === 'pending' || order.status === 'changes_requested'
+                      ? 'bg-bronze/15 text-bronze'
+                      : order.status === 'rejected'
+                        ? 'bg-rust/10 text-rust'
+                        : 'bg-sage/70 text-ink'
+                  }`}>
+                    {order.status === 'approved' && '✓ '}{ORDER_STATUS_LABELS[order.status]}
                   </span>
                   <span aria-hidden className="text-taupe">⌄</span>
                 </summary>
@@ -246,6 +262,19 @@ export function OrderShop({
                     </li>
                   ))}
                 </ul>
+                <div className="border-t border-line p-4 md:p-5">
+                  <OrderTimeline order={order} />
+                  {order.replacesOrderId !== null && (
+                    <p className="mt-3 text-[0.875rem] text-taupe">این سفارش، نسخهٔ اصلاح‌شدهٔ سفارش شمارهٔ {formatNumber(order.replacesOrderId)} است.</p>
+                  )}
+                  {order.status === 'changes_requested' && (
+                    <form action={revisionAction} className="mt-4 rounded-xl border border-bronze/30 bg-bronze/10 p-4">
+                      <input type="hidden" name="orderId" value={order.id} />
+                      <p className="mb-3 text-[0.875rem] text-ink">مدیر برای این سفارش اصلاح خواسته است. اقلام قبلی را در سبد باز کنید، تغییر دهید و برای بررسی دوباره بفرستید.</p>
+                      <SubmitButton pending="در حال آماده‌سازی سبد…" className={secondaryButton}>آماده‌کردن سبد برای اصلاح سفارش</SubmitButton>
+                    </form>
+                  )}
+                </div>
               </details>
             ))}
           </div>

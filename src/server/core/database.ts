@@ -133,6 +133,84 @@ const MIGRATIONS = [
   );
   CREATE INDEX user_messages_by_user ON user_messages (user_id, created_at DESC, id DESC);
   `,
+  `
+  CREATE TABLE orders_rebuilt (
+    id INTEGER PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+    status TEXT NOT NULL CHECK (status IN ('pending', 'changes_requested', 'approved', 'preparing', 'shipped', 'delivered', 'rejected', 'cancelled', 'superseded')),
+    created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+    approved_at TEXT,
+    replaces_order_id INTEGER REFERENCES orders (id) ON DELETE SET NULL
+  );
+  INSERT INTO orders_rebuilt (id, user_id, status, created_at, approved_at, replaces_order_id)
+    SELECT id, user_id, status, created_at, approved_at, NULL FROM orders;
+
+  ALTER TABLE carts ADD COLUMN revising_order_id INTEGER REFERENCES orders (id) ON DELETE SET NULL;
+
+  CREATE TABLE order_items_backup AS
+    SELECT id, order_id, product_id, collection_id, subcategory, code, version, weight_grams, image, quantity, description, created_at
+    FROM order_items;
+  CREATE TABLE user_messages_backup AS
+    SELECT id, user_id, order_id, body, created_at FROM user_messages;
+
+  DROP TABLE order_items;
+  DROP TABLE user_messages;
+  DROP TABLE orders;
+  ALTER TABLE orders_rebuilt RENAME TO orders;
+  CREATE INDEX orders_by_user ON orders (user_id, created_at DESC, id DESC);
+  CREATE INDEX orders_by_status ON orders (status, created_at DESC, id DESC);
+
+  CREATE TABLE order_items (
+    id INTEGER PRIMARY KEY,
+    order_id INTEGER NOT NULL REFERENCES orders (id) ON DELETE CASCADE,
+    product_id TEXT NOT NULL,
+    collection_id TEXT NOT NULL,
+    subcategory TEXT,
+    code TEXT NOT NULL,
+    version TEXT,
+    weight_grams REAL NOT NULL,
+    image TEXT NOT NULL,
+    quantity INTEGER NOT NULL CHECK (quantity BETWEEN 1 AND 99),
+    description TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+  );
+  INSERT INTO order_items (id, order_id, product_id, collection_id, subcategory, code, version, weight_grams, image, quantity, description, created_at)
+    SELECT id, order_id, product_id, collection_id, subcategory, code, version, weight_grams, image, quantity, description, created_at
+    FROM order_items_backup;
+  DROP TABLE order_items_backup;
+  CREATE INDEX order_items_by_order ON order_items (order_id, id);
+
+  CREATE TABLE order_notifications (
+    id INTEGER PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+    order_id INTEGER NOT NULL REFERENCES orders (id) ON DELETE CASCADE,
+    body TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+  );
+  INSERT INTO order_notifications (id, user_id, order_id, body, created_at)
+    SELECT id, user_id, order_id, body, created_at FROM user_messages_backup;
+  DROP TABLE user_messages_backup;
+  CREATE INDEX order_notifications_by_user ON order_notifications (user_id, created_at DESC, id DESC);
+
+  CREATE TABLE order_status_history (
+    id INTEGER PRIMARY KEY,
+    order_id INTEGER NOT NULL REFERENCES orders (id) ON DELETE CASCADE,
+    from_status TEXT CHECK (from_status IS NULL OR from_status IN ('pending', 'changes_requested', 'approved', 'preparing', 'shipped', 'delivered', 'rejected', 'cancelled', 'superseded')),
+    status TEXT NOT NULL CHECK (status IN ('pending', 'changes_requested', 'approved', 'preparing', 'shipped', 'delivered', 'rejected', 'cancelled', 'superseded')),
+    actor_user_id INTEGER REFERENCES users (id) ON DELETE SET NULL,
+    actor_name TEXT NOT NULL,
+    note TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+  );
+  CREATE INDEX order_status_history_by_order ON order_status_history (order_id, created_at, id);
+
+  INSERT INTO order_status_history (order_id, from_status, status, actor_user_id, actor_name, note, created_at)
+    SELECT o.id, NULL, 'pending', o.user_id, u.full_name, 'سفارش در نسخهٔ قبلی ثبت شده بود.', o.created_at
+    FROM orders o JOIN users u ON u.id = o.user_id;
+  INSERT INTO order_status_history (order_id, from_status, status, actor_user_id, actor_name, note, created_at)
+    SELECT o.id, 'pending', 'approved', NULL, 'مدیر (سوابق پیشین)', 'نام ثبت‌کنندهٔ تأیید در نسخهٔ قبلی ذخیره نشده بود.', COALESCE(o.approved_at, o.created_at)
+    FROM orders o WHERE o.status = 'approved';
+  `,
 ];
 
 function migrate(db: DatabaseSync) {

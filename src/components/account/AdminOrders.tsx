@@ -2,29 +2,76 @@
 
 import Image from 'next/image';
 import { useActionState } from 'react';
-import { Card, FormMessage, ROLE_LABELS, primaryButton } from '@/components/account/ui';
+import { OrderTimeline } from '@/components/account/OrderTimeline';
+import { Card, FormMessage, ROLE_LABELS, primaryButton, secondaryButton, textareaClass } from '@/components/account/ui';
 import { SubmitButton } from '@/components/account/SubmitButton';
 import { COLLECTIONS } from '@/data/collections';
 import { EMPTY_FORM } from '@/lib/forms';
 import { formatDate, formatNumber } from '@/lib/locale';
 import { BASE_PATH } from '@/lib/route';
-import { approveOrderAction } from '@/server/actions/orders';
-import type { Order, OrderItem } from '@/server/core/orders';
+import { changeOrderStatusAction } from '@/server/actions/orders';
+import { ORDER_STATUS_LABELS, type AdminOrderStatus, type Order, type OrderItem, type OrderStatus } from '@/server/core/orders';
 
 function productTitle(item: Pick<OrderItem, 'code' | 'version'>): string {
   return `${item.code}${item.version ? `-${item.version}` : ''}`;
 }
 
-export function AdminOrders({ orders }: { orders: Order[] }) {
-  const [state, action] = useActionState(approveOrderAction, EMPTY_FORM);
+const ACTIONS: Partial<Record<OrderStatus, Array<{ status: AdminOrderStatus; label: string; pending: string; style: string }>>> = {
+  pending: [
+    { status: 'approved', label: 'تأیید سفارش', pending: 'در حال تأیید…', style: primaryButton },
+    { status: 'changes_requested', label: 'درخواست اصلاح از مشتری', pending: 'در حال ارسال درخواست…', style: secondaryButton },
+    { status: 'rejected', label: 'رد سفارش', pending: 'در حال ثبت…', style: 'inline-flex h-11 items-center justify-center rounded-full border border-rust/40 px-5 text-[0.875rem] text-rust hover:bg-rust/5 disabled:opacity-60' },
+  ],
+  changes_requested: [
+    { status: 'rejected', label: 'رد سفارش', pending: 'در حال ثبت…', style: 'inline-flex h-11 items-center justify-center rounded-full border border-rust/40 px-5 text-[0.875rem] text-rust hover:bg-rust/5 disabled:opacity-60' },
+    { status: 'cancelled', label: 'بستن و لغو سفارش', pending: 'در حال ثبت…', style: secondaryButton },
+  ],
+  approved: [
+    { status: 'preparing', label: 'شروع آماده‌سازی', pending: 'در حال ثبت…', style: primaryButton },
+    { status: 'cancelled', label: 'لغو سفارش', pending: 'در حال ثبت…', style: secondaryButton },
+  ],
+  preparing: [
+    { status: 'shipped', label: 'ثبت ارسال', pending: 'در حال ثبت…', style: primaryButton },
+    { status: 'cancelled', label: 'لغو سفارش', pending: 'در حال ثبت…', style: secondaryButton },
+  ],
+  shipped: [{ status: 'delivered', label: 'ثبت تحویل', pending: 'در حال ثبت…', style: primaryButton }],
+};
 
+function AdminOrderControls({ order }: { order: Order }) {
+  const [state, action] = useActionState(changeOrderStatusAction, EMPTY_FORM);
+  const actions = ACTIONS[order.status] ?? [];
+  if (actions.length === 0) return null;
+
+  return (
+    <div className="space-y-3 rounded-xl border border-line bg-white p-4">
+      <h3 className="font-semibold">به‌روزرسانی سفارش</h3>
+      <p className="text-[0.875rem] text-taupe">توضیح این تغییر برای مشتری فرستاده می‌شود. برای درخواست اصلاح، رد یا لغو، علت را بنویسید؛ هنگام ثبت ارسال، کد رهگیری را وارد کنید.</p>
+      <form action={action} className="space-y-3">
+        <input type="hidden" name="orderId" value={order.id} />
+        <label className="block">
+          <span className="mb-1.5 block text-[0.875rem] font-medium">توضیح برای مشتری</span>
+          <textarea name="note" maxLength={1000} rows={3} className={textareaClass} placeholder="علت اصلاح، توضیح وضعیت یا کد رهگیری…" />
+        </label>
+        <FormMessage error={state.error} notice={state.notice} />
+        <div className="flex flex-wrap gap-2">
+          {actions.map((entry) => (
+            <SubmitButton key={entry.status} name="status" value={entry.status} pending={entry.pending} className={entry.style}>
+              {entry.label}
+            </SubmitButton>
+          ))}
+        </div>
+      </form>
+    </div>
+  );
+}
+
+export function AdminOrders({ orders }: { orders: Order[] }) {
   return (
     <div className="space-y-6">
       <div>
         <h1 className="text-[1.75rem] font-semibold">سفارش‌های مشتریان</h1>
-        <p className="mt-1 text-taupe">جزئیات کالاها را ببینید و سفارش‌های در انتظار را تأیید کنید.</p>
+        <p className="mt-1 text-taupe">وضعیت سفارش را تغییر دهید؛ توضیحات برای مشتری ارسال و در تاریخچه ثبت می‌شود.</p>
       </div>
-      <FormMessage error={state.error} notice={state.notice} />
 
       {orders.length === 0 ? (
         <Card><p className="text-center text-taupe">هنوز سفارشی برای بررسی ثبت نشده است.</p></Card>
@@ -38,11 +85,9 @@ export function AdminOrders({ orders }: { orders: Order[] }) {
                 <span className="text-[0.875rem] text-taupe">{ROLE_LABELS[order.role ?? 'subclient']}</span>
                 <bdi dir="ltr" className="text-[0.875rem] tabular-nums text-taupe">{order.mobile}</bdi>
                 <span className="text-[0.875rem] text-taupe">{formatDate(order.createdAt)}</span>
-                {order.status === 'approved' ? (
-                  <span className="rounded-full bg-sage/70 px-3 py-1 text-[0.8125rem] font-medium text-ink">✓ تأیید شده</span>
-                ) : (
-                  <span className="rounded-full bg-bronze/15 px-3 py-1 text-[0.8125rem] font-medium text-bronze">در انتظار بررسی</span>
-                )}
+                <span className="rounded-full bg-white px-3 py-1 text-[0.8125rem] font-medium text-ink">
+                  {ORDER_STATUS_LABELS[order.status]}
+                </span>
                 <span aria-hidden className="text-taupe">⌄</span>
               </summary>
 
@@ -69,19 +114,11 @@ export function AdminOrders({ orders }: { orders: Order[] }) {
                   ))}
                 </ul>
 
-                {order.status === 'pending' ? (
-                  <form action={action}>
-                    <input type="hidden" name="orderId" value={order.id} />
-                    <SubmitButton name="intent" value="approve" pending="در حال تأیید…" className={primaryButton}>
-                      تأیید سفارش و ارسال پیام به مشتری
-                    </SubmitButton>
-                  </form>
-                ) : (
-                  <p className="text-[0.875rem] text-ink">
-                    سفارش در {order.approvedAt ? formatDate(order.approvedAt) : formatDate(order.createdAt)} تأیید شده است.
-                    {' '}پیام تأیید در پنل مشتری ثبت شده است.
-                  </p>
+                {order.replacesOrderId !== null && (
+                  <p className="text-[0.875rem] text-taupe">این سفارش، نسخهٔ اصلاح‌شدهٔ سفارش شمارهٔ {formatNumber(order.replacesOrderId)} است.</p>
                 )}
+                <OrderTimeline order={order} />
+                <AdminOrderControls order={order} />
               </div>
             </details>
           ))}
