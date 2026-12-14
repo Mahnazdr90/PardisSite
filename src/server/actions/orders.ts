@@ -2,14 +2,9 @@
 
 import { revalidatePath } from 'next/cache';
 import type { FormState } from '@/lib/forms';
+import { ORDER_STATUS_LABELS, type AdminOrderStatus } from '@/lib/order-status';
 import { cleanText } from '@/server/core/text';
-import {
-  ORDER_STATUS_LABELS,
-  startOrderRevision,
-  submitCartAsOrder,
-  transitionOrder,
-  type AdminOrderStatus,
-} from '@/server/core/orders';
+import { startOrderRevision, submitCartAsOrder, transitionOrder } from '@/server/core/orders';
 import { requireUser } from '@/server/session';
 
 const ADMIN_STATUSES: readonly AdminOrderStatus[] = [

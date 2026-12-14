@@ -8,9 +8,10 @@ import { SubmitButton } from '@/components/account/SubmitButton';
 import { COLLECTIONS } from '@/data/collections';
 import { EMPTY_FORM } from '@/lib/forms';
 import { formatDate, formatNumber } from '@/lib/locale';
+import { ORDER_STATUS_LABELS, type AdminOrderStatus, type OrderStatus } from '@/lib/order-status';
 import { BASE_PATH } from '@/lib/route';
 import { changeOrderStatusAction } from '@/server/actions/orders';
-import { ORDER_STATUS_LABELS, type AdminOrderStatus, type Order, type OrderItem, type OrderStatus } from '@/server/core/orders';
+import type { Order, OrderItem } from '@/server/core/orders';
 
 function productTitle(item: Pick<OrderItem, 'code' | 'version'>): string {
   return `${item.code}${item.version ? `-${item.version}` : ''}`;

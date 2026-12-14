@@ -1,5 +1,5 @@
-import type { Order, OrderStatus } from '@/server/core/orders';
-import { ORDER_STATUS_LABELS } from '@/server/core/orders';
+import type { Order } from '@/server/core/orders';
+import { ORDER_STATUS_LABELS, type OrderStatus } from '@/lib/order-status';
 import { formatDateTime } from '@/lib/locale';
 
 const statusColor: Record<OrderStatus, string> = {

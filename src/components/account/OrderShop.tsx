@@ -9,11 +9,12 @@ import { SubmitButton } from '@/components/account/SubmitButton';
 import { OrderTimeline } from '@/components/account/OrderTimeline';
 import { EMPTY_FORM } from '@/lib/forms';
 import { formatDate, formatNumber } from '@/lib/locale';
+import { ORDER_STATUS_LABELS } from '@/lib/order-status';
 import { BASE_PATH } from '@/lib/route';
 import { updateCart } from '@/server/actions/cart';
 import { placeOrder, startOrderRevisionAction } from '@/server/actions/orders';
 import type { CartItem } from '@/server/core/cart';
-import { ORDER_STATUS_LABELS, type Order, type UserMessage } from '@/server/core/orders';
+import type { Order, UserMessage } from '@/server/core/orders';
 
 const PAGE_SIZE = 24;
 
