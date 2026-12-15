@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import styles from './SignInShell.module.css';
 import { useActionState, useEffect, useState } from 'react';
 import { Field, FormMessage, inputClass, invalid } from '@/components/account/ui';
 import { SubmitButton } from '@/components/account/SubmitButton';
@@ -12,9 +13,10 @@ export function SignInForm() {
   const [showPassword, setShowPassword] = useState(false);
   const errors = state.fieldErrors ?? {};
   return (
-    <form action={action} className="space-y-5" noValidate>
+    <form action={action} className={styles.form} noValidate>
       <FormMessage error={state.error} />
-      <Field label="شمارهٔ همراه" name="mobile" error={errors.mobile}>
+      <div className={styles.field}>
+        <label htmlFor="mobile" className="sr-only">شمارهٔ همراه</label>
         <input
           id="mobile"
           name="mobile"
@@ -22,61 +24,61 @@ export function SignInForm() {
           inputMode="tel"
           autoComplete="tel"
           dir="ltr"
-          placeholder="09123456789"
+          placeholder="شماره همراه"
           required
           defaultValue={state.values?.mobile}
-          className={inputClass}
+          className={styles.input}
           {...invalid('mobile', errors.mobile)}
         />
-      </Field>
-      <Field label="رمز عبور" name="password">
+        {errors.mobile && <p id="mobile-error" className="mt-1 text-sm text-rust" role="alert">{errors.mobile}</p>}
+      </div>
+      <div className={styles.field}>
+        <label htmlFor="password" className="sr-only">رمز عبور</label>
         <input
           id="password"
           name="password"
           type={showPassword ? 'text' : 'password'}
           autoComplete="current-password"
           dir="ltr"
+          placeholder="رمز عبور"
           required
-          className={inputClass}
+          className={styles.input + ' ' + styles.passwordInput}
         />
-        <label htmlFor="show-password" className="mt-3 inline-flex cursor-pointer items-center gap-2 text-[0.875rem] text-taupe">
-          <input
-            id="show-password"
-            type="checkbox"
-            checked={showPassword}
-            onChange={(event) => setShowPassword(event.target.checked)}
-            className="size-4 cursor-pointer accent-crimson focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson"
-          />
-          نمایش رمز عبور
+        <button
+          type="button"
+          className={styles.eyeButton}
+          aria-label={showPassword ? 'پنهان کردن رمز عبور' : 'نمایش رمز عبور'}
+          aria-pressed={showPassword}
+          onClick={() => setShowPassword(!showPassword)}
+        >
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" />
+            <circle cx="12" cy="12" r="3" />
+            {showPassword && <path d="M3 3l18 18" />}
+          </svg>
+        </button>
+      </div>
+      <div className={styles.options}>
+        <label htmlFor="remember" className={styles.remember}>
+          <input id="remember" name="remember" type="checkbox" />
+          مرا به خاطر بسپار
         </label>
         {state.error === 'شمارهٔ همراه یا رمز عبور درست نیست.' && (
-          <Link href="/forgot-password/" className="mt-3 block text-[0.875rem] font-medium text-crimson underline-offset-4 hover:underline">
+          <Link href="/forgot-password/" className={styles.recovery}>
             رمز عبور خود را فراموش کرده‌اید؟
           </Link>
         )}
-      </Field>
-      <label htmlFor="remember" className="inline-flex cursor-pointer items-center gap-2 text-[0.9375rem] text-ink">
-        <input
-          id="remember"
-          name="remember"
-          type="checkbox"
-          className="size-4 cursor-pointer accent-crimson focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson"
-        />
-        مرا به خاطر بسپار
-      </label>
+      </div>
       <SubmitButton pending="در حال ورود…" className="w-full">
         ورود
       </SubmitButton>
-      <p className="text-center text-[0.9375rem] text-taupe">
+      <p className={styles.register}>
         حساب ندارید؟{' '}
-        <Link href="/register/" className="font-medium text-crimson underline-offset-4 hover:underline">
-          با کد معرف ثبت‌نام کنید
-        </Link>
+        <Link href="/register/">با کد معرف ثبت‌نام کنید</Link>
       </p>
     </form>
   );
 }
-
 /** While a full code is typed, the name of its wholesale client appears under it. */
 function useReferrerName(code: string): string | null | undefined {
   const [found, setFound] = useState<{ code: string; name: string | null }>();
