@@ -77,7 +77,7 @@ export function CollectionsCarousel() {
   };
 
   return (
-    <section id="collections" aria-labelledby="collections-title" className="on-dark bg-crimson py-14 text-petal md:py-20">
+    <section id="collections" aria-labelledby="collections-title" className="bg-parchment py-14 text-crimson md:py-20">
       <div className="mx-auto max-w-[1440px] px-6 md:px-12 lg:px-24">
         <h2 id="collections-title" className="type-section">
           مجموعه‌های پردیس
@@ -107,8 +107,8 @@ export function CollectionsCarousel() {
                 animate={{ scale: isActive ? 1.07 : 1 }}
                 transition={reduced ? { duration: 0 } : SPRING.pill}
                 className={cn(
-                  'group relative block aspect-[5/7] overflow-hidden rounded-[4px] border transition-colors duration-500',
-                  isActive ? 'border-petal/70 shadow-float' : 'border-petal/10 hover:border-petal/45',
+                  'group relative block aspect-[5/7] overflow-hidden rounded-[4px] border text-petal transition-colors duration-500',
+                  isActive ? 'border-bronze/70 shadow-float' : 'border-bronze/20 hover:border-bronze/60',
                 )}
               >
                 {/* The photograph is the shared element: it grows into the collection's page and comes back. */}
@@ -161,13 +161,13 @@ export function CollectionsCarousel() {
           onClick={() => go(active - 1)}
           disabled={active === 0}
           aria-label="مجموعه قبلی"
-          className="grid size-11 shrink-0 place-items-center rounded-full border border-petal/45 transition-colors duration-300 hover:bg-petal/10 disabled:opacity-35"
+          className="grid size-11 shrink-0 place-items-center rounded-full border border-bronze/45 transition-colors duration-300 hover:bg-crimson/10 disabled:opacity-35"
         >
           <ChevronLeftIcon className="rtl:-scale-x-100" />
         </button>
-        <div className="relative h-px flex-1 bg-petal/25" aria-hidden>
+        <div className="relative h-px flex-1 bg-bronze/30" aria-hidden>
           <span
-            className="absolute top-1/2 h-[2px] -translate-y-1/2 rounded-full bg-petal/85 transition-[inset-inline-start] duration-500 ease-lux"
+            className="absolute top-1/2 h-[2px] -translate-y-1/2 rounded-full bg-crimson transition-[inset-inline-start] duration-500 ease-lux"
             style={{
               width: `${100 / COLLECTIONS.length}%`,
               insetInlineStart: `${(active / LAST) * (100 - 100 / COLLECTIONS.length)}%`,
@@ -179,7 +179,7 @@ export function CollectionsCarousel() {
           onClick={() => go(active + 1)}
           disabled={active === LAST}
           aria-label="مجموعه بعدی"
-          className="grid size-11 shrink-0 place-items-center rounded-full border border-petal/45 transition-colors duration-300 hover:bg-petal/10 disabled:opacity-35"
+          className="grid size-11 shrink-0 place-items-center rounded-full border border-bronze/45 transition-colors duration-300 hover:bg-crimson/10 disabled:opacity-35"
         >
           <ChevronLeftIcon className="ltr:-scale-x-100" />
         </button>
